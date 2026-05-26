@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no"/>
+  <title>Dua of Arafat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+
+    body {
+      background: #faf8f2;
+      color: #1a1208;
+      font-family: 'Lato', sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* gold border strips */
+    .border-strip {
+      flex-shrink: 0;
+      height: 7px;
+      background: repeating-linear-gradient(90deg,
+        #8a6820 0px, #8a6820 7px,
+        #c9a84c 7px, #c9a84c 14px,
+        #e8d08a 14px, #e8d08a 21px,
+        #c9a84c 21px, #c9a84c 28px);
+    }
+
+    /* scrollable content area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 16px;
+      background:
+        radial-gradient(ellipse 80% 30% at 50% 0%, rgba(201,168,76,.1) 0%, transparent 50%);
+    }
+
+    /* ── header — compact ── */
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .header-ornament {
+      font-size: 14px; color: #c9a84c; letter-spacing: 8px;
+      display: block; margin-bottom: 3px;
+    }
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; color: #1a1208; font-weight: 600;
+      margin-bottom: 1px;
+    }
+    .header-sub {
+      font-size: 10px; color: #8a7a5a; letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    /* ── hadith — very compact ── */
+    .hadith-strip {
+      background: linear-gradient(135deg, #1a1208, #2a1e08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(201,168,76,.25);
+    }
+    .hadith-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px; color: #d0c8a8; line-height: 1.6;
+      font-style: italic;
+    }
+    .hadith-ref {
+      font-size: 10px; color: #c9a84c; margin-top: 4px;
+      letter-spacing: .04em;
+    }
+
+    /* ── MAIN CARD — dua + counter together ── */
+    .main-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(201,168,76,.2);
+      box-shadow: 0 4px 30px rgba(201,168,76,.1);
+      padding: 16px 16px 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Arabic */
+    .dua-arabic {
+      font-family: 'Amiri', serif;
+      font-size: clamp(18px, 5vw, 24px);
+      color: #1a1208;
+      line-height: 2;
+      direction: rtl;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .gold-line {
+      width: 50px; height: 1px;
+      background: linear-gradient(90deg, transparent, #c9a84c, transparent);
+      margin: 0 auto 8px;
+    }
+
+    /* transliteration */
+    .dua-trans {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px; color: #6a5a3a;
+      font-style: italic; line-height: 1.7;
+      text-align: center; margin-bottom: 8px;
+    }
+
+    /* translation */
+    .dua-meaning {
+      font-size: 12px; color: #3a2e18;
+      line-height: 1.7; text-align: center;
+      font-weight: 300; margin-bottom: 12px;
+    }
+    .dua-meaning strong { color: #8a6820; font-weight: 400; }
+
+    /* divider before counter */
+    .card-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,168,76,.3), transparent);
+      margin-bottom: 12px;
+    }
+
+    /* ── Counter ── */
+    .counter-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .counter-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #8a7a5a; }
+    .count-num {
+      font-family: 'Amiri', serif;
+      font-size: 44px; line-height: 1; color: #c9a84c;
+      transition: transform .12s ease;
+      text-align: center;
+    }
+    .count-num.bump { transform: scale(1.15); }
+    .count-of { font-size: 10px; color: #8a7a5a; text-align: center; margin-top: -2px; }
+
+    /* progress bar */
+    .progress-track {
+      height: 5px; background: #f0ece0; border-radius: 999px;
+      overflow: hidden; margin-bottom: 4px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8a6820, #e8d08a, #8a6820);
+      background-size: 200% 100%;
+      border-radius: 999px; width: 0%;
+      transition: width .4s ease;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+    .progress-labels {
+      display: flex; justify-content: space-between;
+      font-size: 9px; color: #b0a080; margin-bottom: 10px;
+    }
+
+    /* buttons */
+    .btn-row {
+      display: grid; grid-template-columns: 1fr 1fr 2fr 1fr 1fr;
+      gap: 6px; align-items: center; margin-bottom: 10px;
+    }
+    .btn {
+      border: none; border-radius: 10px; cursor: pointer;
+      font-family: 'Lato', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .12s ease; user-select: none;
+    }
+    .btn:active { transform: scale(.91); }
+    .btn-sm {
+      height: 44px; font-size: 16px;
+      background: #faf8f2; border: 1px solid rgba(201,168,76,.3);
+      color: #8a6820; font-weight: 300;
+    }
+    .btn-sm.ten { font-size: 12px; font-weight: 400; }
+    .btn-sm:hover { background: rgba(201,168,76,.08); }
+    .btn-main {
+      height: 56px; font-size: 30px;
+      background: linear-gradient(135deg, #8a6820, #c9a84c, #e8d08a, #c9a84c);
+      background-size: 300% 300%;
+      color: #fff; border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(201,168,76,.3);
+      animation: goldPulse 4s ease infinite;
+    }
+    .btn-main:hover { box-shadow: 0 6px 24px rgba(201,168,76,.5); }
+    .btn-main:active { transform: scale(.94) !important; }
+    @keyframes goldPulse { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+    /* milestones */
+    .ms-row {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .ms {
+      font-size: 10px; padding: 3px 10px; border-radius: 999px;
+      border: 1px solid #e0d8c0; color: #b0a080; transition: all .25s;
+    }
+    .ms.done  { border-color: #c9a84c; color: #8a6820; background: rgba(201,168,76,.08); }
+    .ms.next  { border-color: #c9a84c; color: #c9a84c; }
+    .ms.reset { cursor: pointer; }
+    .ms.reset:hover { border-color: #b0a080; color: #6a5a3a; }
+
+    /* ── dedication ── */
+    .dedication {
+      background: linear-gradient(135deg, #1a1208, #2a1e08);
+      border-radius: 16px;
+      border: 1px solid rgba(201,168,76,.2);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .ded-label {
+      font-size: 9px; letter-spacing: .14em; text-transform: uppercase;
+      color: #c9a84c; margin-bottom: 8px;
+    }
+    .ded-dua {
+      font-family: 'Playfair Display', serif;
+      font-size: 11.5px; color: #d0c8a8;
+      line-height: 1.8; font-style: italic; margin-bottom: 8px;
+    }
+    .ded-names {
+      font-size: 11px; color: #c9a84c; line-height: 1.9; font-weight: 300;
+    }
+    .ded-ameen {
+      font-family: 'Amiri', serif;
+      font-size: 18px; color: #e8d08a; margin-top: 8px; display: block;
+    }
+
+    /* toast */
+    .toast {
+      position: fixed; bottom: 16px; left: 50%;
+      transform: translateX(-50%) translateY(50px);
+      background: #1a1208; border: 1px solid rgba(201,168,76,.4);
+      color: #e8d08a; padding: 8px 20px; border-radius: 999px;
+      font-size: 13px; font-family: 'Playfair Display', serif;
+      font-style: italic;
+      opacity: 0; transition: all .3s ease; z-index: 100;
+      white-space: nowrap; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* completion overlay */
+    .overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(250,248,242,.97);
+      flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 32px;
+    }
+    .overlay.show { display: flex; animation: fadeIn .5s ease; }
+    .ov-arabic { font-family:'Amiri',serif; font-size:44px; color:#c9a84c; margin-bottom:8px; }
+    .ov-title { font-family:'Playfair Display',serif; font-size:24px; color:#1a1208; margin-bottom:10px; }
+    .ov-sub { font-family:'Playfair Display',serif; font-size:14px; color:#6a5a3a; font-style:italic; line-height:1.9; max-width:300px; margin-bottom:22px; }
+    .ov-btn { background:linear-gradient(135deg,#8a6820,#c9a84c); color:#fff; border:none; border-radius:12px; padding:12px 28px; font-size:14px; cursor:pointer; font-family:'Playfair Display',serif; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  </style>
+</head>
+<body>
+
+<div class="border-strip"></div>
+
+<div class="scroll-area">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-ornament">✦ ✦ ✦</span>
+    <h1>Dua of Arafat</h1>
+    <div class="header-sub">The best dua ever recited</div>
+  </div>
+
+  <!-- Hadith — compact -->
+  <div class="hadith-strip">
+    <div class="hadith-text">"The best supplication is that of the Day of Arafat. The best I and the Prophets before me have said: <em>Laa ilaaha illallaahu wahdahu laa shareeka lah...</em>"</div>
+    <div class="hadith-ref">— Tirmidhi 3585 · Hasan</div>
+  </div>
+
+  <!-- MAIN CARD: Arabic + Counter together -->
+  <div class="main-card">
+
+    <!-- Arabic dua -->
+    <div class="dua-arabic">
+      لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ<br/>
+      لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ<br/>
+      وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ
+    </div>
+
+    <div class="gold-line"></div>
+
+    <!-- Transliteration -->
+    <div class="dua-trans">
+      Laa ilaaha illallaahu wahdahu laa shareeka lahu,<br/>
+      lahul-mulku wa lahul-hamdu,<br/>
+      wa huwa 'alaa kulli shay'in qadeer.
+    </div>
+
+    <div class="gold-line"></div>
+
+    <!-- Translation -->
+    <div class="dua-meaning">
+      <strong>None has the right to be worshipped but Allah,</strong><br/>
+      alone, without partner. To Him belongs all sovereignty<br/>
+      and all praise, and He is over all things omnipotent.
+    </div>
+
+    <div class="card-divider"></div>
+
+    <!-- Counter -->
+    <div class="counter-row">
+      <div class="counter-label">Your count</div>
+      <div>
+        <div class="count-num" id="countNum">0</div>
+        <div class="count-of">of 100</div>
+      </div>
+      <div class="counter-label" style="text-align:right;">Target: 100</div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-labels">
+      <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-sm ten" onclick="adjust(-10)">−10</button>
+      <button class="btn btn-sm"     onclick="adjust(-1)" style="font-size:22px;">−</button>
+      <button class="btn btn-main"   onclick="adjust(1)">+</button>
+      <button class="btn btn-sm"     onclick="adjust(10)" style="font-size:22px;">+</button>
+      <button class="btn btn-sm ten" onclick="adjust(10)">+10</button>
+    </div>
+
+    <div class="ms-row">
+      <span class="ms" id="m10">10</span>
+      <span class="ms" id="m25">25</span>
+      <span class="ms" id="m33">33</span>
+      <span class="ms" id="m50">50</span>
+      <span class="ms" id="m100">100 ✓</span>
+      <span class="ms reset" onclick="resetCount()">↺ Reset</span>
+    </div>
+
+  </div>
+
+  <!-- Dedication -->
+  <div class="dedication">
+    <div class="ded-label">🤲 Dedicated with love</div>
+    <div class="ded-dua">
+      May Allah accept this dua for you and your loved ones,
+      and raise the rank of all those mentioned here.
+      May He grant them Jannah al-Firdaus
+      and fill their graves with noor.
+    </div>
+    <div class="ded-names">
+      My beloved Mother · My beloved Mother-in-Law<br/>
+      Haji Mohammed Saddique · Chaudry Khan<br/>
+      My dear Brother-in-Law<br/>
+      All extended family — near and far<br/>
+      And all Muslims who have passed before us
+    </div>
+    <span class="ded-ameen">آمين يا رب العالمين</span>
+  </div>
+
+</div>
+
+<div class="border-strip"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Completion -->
+<div class="overlay" id="overlay">
+  <div class="ov-arabic">الحمد لله</div>
+  <div class="ov-title">100 recitations complete</div>
+  <div class="ov-sub">
+    MashaAllah. May Allah accept every word.<br/>
+    May this be Sadaqah Jariyah for your beloved<br/>
+    mother, mother-in-law, and all those dear to you.<br/><br/>
+    <em>Ameen, ya Rabb al-Alameen. 🤲</em>
+  </div>
+  <button class="ov-btn" onclick="document.getElementById('overlay').classList.remove('show')">
+    Continue reciting
+  </button>
+</div>
+
+<script>
+var count = parseInt(localStorage.getItem("arafat_dua_count") || "0");
+var shownAt100 = false;
+var MILESTONES = [10,25,33,50,100];
+var TOASTS = {
+  10:"MashaAllah — 10 recitations 🌟",
+  25:"SubhanAllah — 25 recitations ✨",
+  33:"Alhamdulillah — 33 recitations 📿",
+  50:"Halfway — 50 recitations 🤲",
+  100:"Alhamdulillah! 100 complete! 🌿"
+};
+
+function render() {
+  document.getElementById("countNum").textContent = count;
+  document.getElementById("progressFill").style.width = Math.min(count/100*100,100)+"%";
+  localStorage.setItem("arafat_dua_count", count);
+  var next = MILESTONES.find(function(n){ return count < n; });
+  MILESTONES.forEach(function(n){
+    var el = document.getElementById("m"+n);
+    if (!el) return;
+    el.className = "ms" + (count >= n ? " done" : n === next ? " next" : "");
+  });
+}
+
+function adjust(delta) {
+  var prev = count;
+  count = Math.max(0, count + delta);
+  render();
+  if (count !== prev) {
+    var el = document.getElementById("countNum");
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+    setTimeout(function(){ el.classList.remove("bump"); }, 150);
+  }
+  if (TOASTS[count]) showToast(TOASTS[count]);
+  if (count === 100 && !shownAt100) {
+    shownAt100 = true;
+    setTimeout(function(){ document.getElementById("overlay").classList.add("show"); }, 700);
+  }
+}
+
+function resetCount() {
+  count = 0; shownAt100 = false; render();
+  showToast("Counter reset — bismillah 🤲");
+}
+
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2500);
+}
+
+render();
+</script>
+</body>
+</html>
