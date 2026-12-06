@@ -1,0 +1,17 @@
+// Cloudflare hosting for the Khatam website (static files, no server code).
+// Cloudflare publishes this automatically on every push to main
+// (Workers & Pages → khatam → Settings → Builds).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "khatam",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    // Keep page addresses exactly as they are (recite.html?slug=…), so shared
+    // WhatsApp links and mosque QR codes keep working.
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

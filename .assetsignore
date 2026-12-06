@@ -1,0 +1,13 @@
+# Files in this repo that must NOT be published on the website
+.git
+.github
+.gitignore
+.assetsignore
+node_modules
+app
+wrangler.jsonc
+README.md
+CHANGELOG.md
+*.sql
+*.md
+Email summary template.html

@@ -1,0 +1,23 @@
+# Security headers for every page (GitHub Pages could not send these)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://qbddjirbspxxgtowogna.supabase.co wss://qbddjirbspxxgtowogna.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Always check for a fresh copy of the offline helper and settings
+/sw.js
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
+
+# Keep admin pages out of search engines
+/admin.html
+  X-Robots-Tag: noindex, nofollow
+/approvals.html
+  X-Robots-Tag: noindex, nofollow
+/account.html
+  X-Robots-Tag: noindex, nofollow
