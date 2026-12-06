@@ -291,7 +291,7 @@
         var btn = isClaimed
           ? '<button class="claim-btn" disabled>Already claimed</button>'
           : isUnlocked && codesLeft > 0
-            ? '<button class="claim-btn" onclick="claimReward(\'' + reward.id + '\',\'' + (biz.business_name||"").replace(/'/g,"\\'") + '\',\'' + reward.discount_value.replace(/'/g,"\\'") + '\',\'' + reward.description.replace(/'/g,"\\'").replace(/\n/g," ") + '\')">Claim reward</button>'
+            ? '<button class="claim-btn" data-id="' + escapeHtml(reward.id) + '" data-biz="' + escapeHtml(biz.business_name) + '" data-val="' + escapeHtml(reward.discount_value) + '" data-desc="' + escapeHtml(reward.description) + '" onclick="claimReward(this.dataset.id, this.dataset.biz, this.dataset.val, this.dataset.desc)">Claim reward</button>'
             : '<span class="locked-btn">🔒 ' + (codesLeft <= 0 ? "No codes left" : "Complete milestone to unlock") + '</span>';
 
         return '<div class="reward-card ' + (isUnlocked && !isClaimed ? "unlocked" : isClaimed ? "claimed-card" : "") + '">' +
