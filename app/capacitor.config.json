@@ -1,0 +1,18 @@
+{
+  "appId": "uk.khatam.app",
+  "appName": "Khatam",
+  "webDir": "www",
+  "backgroundColor": "#03110f",
+  "ios": { "contentInset": "never", "backgroundColor": "#03110f" },
+  "android": { "backgroundColor": "#03110f" },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Looking for your Khatam ring…",
+        "cancel": "Cancel",
+        "availableDevices": "Rings nearby",
+        "noDeviceFound": "No ring found — press its button to wake it"
+      }
+    }
+  }
+}

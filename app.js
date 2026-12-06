@@ -20,6 +20,7 @@ function escapeHtml(v) {
 
 function updateLinksForSlug() {
   var t = document.getElementById("totalsLink"); if (!t) return;
+  var rl=document.getElementById("ringLink"); if(rl&&memorialSlug) rl.href="ring.html?slug="+encodeURIComponent(memorialSlug);
   if (memorialSlug) { t.href="totals.html?slug="+encodeURIComponent(memorialSlug); t.style.display=""; }
   else { t.href="totals.html"; t.style.display="none"; }
 }

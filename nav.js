@@ -14,6 +14,7 @@
   var isRegister = path.endsWith("register.html");
   var isLogin    = path.endsWith("login.html");
   var isRewards  = path.endsWith("rewards.html");
+  var isRing     = path.endsWith("ring.html");
 
   var currentUser = null;
   var userProfile = null;
@@ -78,7 +79,7 @@
     .bottom-nav a {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
       color: #c9c7b9; text-decoration: none; font-size: 10px; font-weight: bold;
-      padding: 5px 12px; border-radius: 12px;
+      padding: 5px 8px; border-radius: 12px;
       transition: background .15s, color .15s; min-width: 56px; text-align: center;
     }
     .bottom-nav a .bn-icon { font-size: 20px; line-height: 1; }
@@ -110,6 +111,7 @@
       leftLinks =
         '<a href="dashboard.html" class="' + (isDashboard?"active":"") + '">Home</a>' +
         '<a href="recite.html' + q + '" class="' + (isRecite?"active":"") + '">🤲 Recite</a>' +
+        '<a href="ring.html' + q + '" class="' + (isRing?"active":"") + '">📿 Ring</a>' +
         '<a href="totals.html' + q + '" class="' + (isTotals?"active":"") + '">📊 Totals</a>' +
         '<a href="rewards.html" class="' + (isRewards?"active":"") + '">🌟 Rewards</a>' +
         (isApprovedMosque||isSuperAdmin ? '<a href="admin.html" class="'+(isAdmin?"active":"")+' ">🕌 Admin</a>' : '') +
@@ -140,6 +142,7 @@
       nav.innerHTML =
         '<a href="dashboard.html" class="'+(isDashboard?"active":"")+'"><span class="bn-icon">🏠</span>Home</a>' +
         '<a href="recite.html'+q+'" class="'+(isRecite?"active":"")+'"><span class="bn-icon">🤲</span>Recite</a>' +
+        '<a href="ring.html'+q+'" class="'+(isRing?"active":"")+'"><span class="bn-icon">📿</span>Ring</a>' +
         '<a href="totals.html'+q+'" class="'+(isTotals?"active":"")+'"><span class="bn-icon">📊</span>Totals</a>' +
         '<a href="account.html" class="'+(isAccount?"active":"")+'"><span class="bn-icon">👤</span>Account</a>';
     } else {

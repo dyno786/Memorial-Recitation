@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
@@ -27,6 +27,16 @@
     .register-link a { color:#caa85c; }
     .pending-badge { background:rgba(202,168,92,.1); border:1px solid rgba(202,168,92,.25); border-radius:14px; padding:14px 16px; font-size:13px; color:#caa85c; line-height:1.7; display:none; margin-top:14px; }
   </style>
+  <meta name="theme-color" content="#03110f" />
+  <!-- Khatam app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khatam" />
+  <script src="pwa.js" defer></script>
 </head>
 <body>
   <div class="login-shell">

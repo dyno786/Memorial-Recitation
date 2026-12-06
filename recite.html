@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Recite — Khatam</title>
   <meta name="theme-color" content="#03110f" />
   <link rel="stylesheet" href="styles.css" />
@@ -117,6 +117,15 @@
     @media(max-width:480px) { .memory-wall { grid-template-columns:1fr; } }
     @media(max-width:720px){.sidebar{display:none;}.totals-bar{grid-template-columns:repeat(2,1fr);}}
   </style>
+  <!-- Khatam app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khatam" />
+  <script src="pwa.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -127,6 +136,7 @@
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a class="ghost-link" id="totalsLink" href="totals.html" target="_blank" rel="noreferrer">Open totals screen</a>
+        <a class="ghost-link" id="ringLink" href="ring.html" style="border-color:rgba(202,168,92,.4);color:#caa85c;">📿 Ring counter</a>
         <a class="ghost-link" id="whatsappShareBtn" href="#" target="_blank" rel="noreferrer" style="background:#1a472a;border-color:rgba(255,255,255,.1);">Share via WhatsApp</a>
       </div>
     </header>
