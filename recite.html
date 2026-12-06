@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#03110f" />
   <link rel="stylesheet" href="styles.css" />
   <style>
-    .chooser-wrap{display:none;}
+    #noSlugMsg{display:none;}
     .chooser-select{width:100%;border:none;outline:none;border-radius:14px;padding:14px;background:#1a3028;color:#fff;font-size:16px;margin-top:12px;}
     .chooser-actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;}
     .memorial-app{display:none;}
@@ -142,10 +142,11 @@
     </header>
 
     <main class="container">
-      <section class="panel chooser-wrap" id="chooserWrap">
-        <div class="section-header"><h2>Select a Memorial</h2><p>Choose from the list below.</p></div>
-        <select id="memorialDropdown" class="chooser-select"><option value="">Loading memorials...</option></select>
-        <div class="chooser-actions"><button type="button" class="btn btn-primary" id="openMemorialBtn">Open Memorial</button></div>
+      <section class="panel" id="noSlugMsg" style="display:none;text-align:center;padding:40px 24px;">
+        <div style="font-size:48px;margin-bottom:16px;">🔗</div>
+        <h2 style="margin:0 0 10px;">No memorial selected</h2>
+        <p style="color:#c9c7b9;margin:0 0 20px;font-size:14px;">Please open a memorial link shared with you, or choose one from your dashboard.</p>
+        <a href="dashboard.html" class="btn btn-primary">Go to my dashboard</a>
       </section>
 
       <div class="memorial-app" id="memorialApp">
@@ -239,6 +240,8 @@
                   </div>
                 </div>
                 <div class="juz-grid mt-lg" id="juzList"></div>
+              </div>
+
               <div id="memoryPanel" class="tab-content">
                 <div class="section-header compact" style="text-align:center;">
                   <h2>Memory Wall 🌸</h2>
@@ -273,7 +276,6 @@
                 <div class="memory-wall" id="memoryWall">
                   <div class="muted-text" style="text-align:center;padding:24px;">Loading memories...</div>
                 </div>
-              </div>
               </div>
             </section>
 

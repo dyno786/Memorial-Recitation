@@ -198,8 +198,8 @@
   }
   function buzz(p){
     try{
-      var H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-      if(H){ Array.isArray(p) ? H.notification({type:"SUCCESS"}) : H.impact({style: p>30 ? "MEDIUM" : "LIGHT"}); return; }
+      var H = window.KhatamHaptics;
+      if(H){ Array.isArray(p) ? H.success() : (p>30 ? H.medium() : H.tap()); return; }
       if(navigator.vibrate) navigator.vibrate(p);
     }catch(e){}
   }

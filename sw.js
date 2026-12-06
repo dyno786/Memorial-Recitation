@@ -2,10 +2,11 @@
 // Pages: network first (always fresh), fall back to cache when offline.
 // Scripts/styles/icons: serve from cache, refresh in background.
 // Supabase data calls are never cached — counts must always be live.
-var VERSION = "khatam-v1";
+var VERSION = "khatam-v2";
 var SHELL = [
   "./", "index.html", "landing.html", "dashboard.html", "recite.html", "totals.html",
-  "ring.html", "arafat-dua.html", "login.html", "register.html",
+  "ring.html", "arafat-dua.html", "login.html", "register.html", "reset.html",
+  "daily-reading.html", "account.html", "privacy.html", "terms.html", "support.html",
   "styles.css", "app.js", "nav.js", "config.js", "pwa.js", "ble-native.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];

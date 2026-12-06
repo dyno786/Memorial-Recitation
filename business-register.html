@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Register Your Business — Barakah Rewards</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { min-height:100vh; background:#03110f; color:#f5f5f0; padding:24px; }
+    .shell { width:min(680px,100%); margin:0 auto; padding-bottom:90px; }
+    .page-header { text-align:center; margin-bottom:32px; }
+    .page-header .eyebrow { color:#caa85c; font-size:13px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:8px; }
+    .page-header h1 { font-size:clamp(24px,4vw,36px); margin:0 0 10px; }
+    .page-header p { color:#c9c7b9; font-size:15px; line-height:1.7; margin:0; }
+    .form-card { background:linear-gradient(135deg,#0d1e18,#10241d); border:1px solid rgba(255,255,255,.08); border-radius:22px; padding:28px; margin-bottom:18px; }
+    .form-section-title { font-size:12px; font-weight:bold; color:#caa85c; text-transform:uppercase; letter-spacing:.08em; margin:20px 0 12px; padding-top:20px; border-top:1px solid rgba(255,255,255,.06); }
+    .form-section-title:first-child { margin-top:0; padding-top:0; border-top:none; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; color:#c9c7b9; margin-bottom:6px; }
+    .field input,.field select,.field textarea { width:100%; border:none; outline:none; border-radius:12px; padding:13px 14px; background:#1a3028; color:#fff; font-size:15px; box-sizing:border-box; font-family:inherit; }
+    .field textarea { resize:vertical; min-height:80px; }
+    .field input::placeholder,.field textarea::placeholder { color:#5a7a6a; }
+    .field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .field .optional { font-size:11px; color:#5a7a6a; margin-left:4px; }
+
+    /* category pills */
+    .category-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+    .cat-pill { background:#1a3028; border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:10px 8px; text-align:center; cursor:pointer; font-size:12px; color:#c9c7b9; transition:all .15s; }
+    .cat-pill:hover { border-color:rgba(202,168,92,.3); }
+    .cat-pill.selected { border-color:#caa85c; background:rgba(202,168,92,.1); color:#caa85c; }
+    .cat-icon { font-size:20px; display:block; margin-bottom:4px; }
+
+    /* milestone checkboxes */
+    .milestone-list { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .milestone-item { display:flex; align-items:flex-start; gap:12px; background:#1a3028; border-radius:12px; padding:12px; cursor:pointer; border:1px solid rgba(255,255,255,.06); transition:border-color .15s; }
+    .milestone-item:hover { border-color:rgba(202,168,92,.2); }
+    .milestone-item.selected { border-color:rgba(202,168,92,.4); background:rgba(202,168,92,.06); }
+    .milestone-item input[type="checkbox"] { margin-top:2px; accent-color:#caa85c; width:16px; height:16px; flex-shrink:0; }
+    .milestone-item-text { flex:1; }
+    .milestone-item-title { font-size:13px; font-weight:bold; color:#f5f5f0; margin-bottom:2px; }
+    .milestone-item-sub { font-size:11px; color:#c9c7b9; }
+
+    /* discount input */
+    .discount-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* notice */
+    .notice { padding:14px 16px; border-radius:14px; font-size:14px; line-height:1.7; margin-top:16px; display:none; }
+    .notice.error { background:rgba(232,112,112,.1); border:1px solid rgba(232,112,112,.3); color:#e87070; }
+    .notice.success { background:rgba(61,214,140,.08); border:1px solid rgba(61,214,140,.25); color:#3dd68c; }
+
+    /* benefits */
+    .benefits-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:28px; }
+    .benefit-card { background:rgba(202,168,92,.06); border:1px solid rgba(202,168,92,.15); border-radius:14px; padding:16px; }
+    .benefit-icon { font-size:22px; margin-bottom:8px; }
+    .benefit-title { font-size:13px; font-weight:bold; color:#caa85c; margin-bottom:4px; }
+    .benefit-text { font-size:12px; color:#c9c7b9; line-height:1.6; }
+
+    .pending-box { display:none; text-align:center; padding:40px 24px; }
+    .pending-icon { font-size:48px; margin-bottom:16px; }
+    .pending-box h2 { margin:0 0 12px; }
+    .pending-box p { color:#c9c7b9; font-size:14px; line-height:1.7; margin:0 0 20px; }
+
+    .signin-link { text-align:center; margin-top:16px; font-size:14px; color:#c9c7b9; }
+    .signin-link a { color:#caa85c; }
+  </style>
+  <meta name="theme-color" content="#03110f" />
+  <!-- Khatam app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khatam" />
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <div class="page-header">
+      <p class="eyebrow">Barakah Rewards</p>
+      <h1>Partner with us 🤝</h1>
+      <p>Offer exclusive discounts to our community of Muslim families completing Quran Khatam and Esaal-e-Sawab. Reach thousands of engaged, values-aligned customers — free to join.</p>
+    </div>
+
+    <!-- Benefits -->
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">🎯</div>
+        <div class="benefit-title">Targeted reach</div>
+        <div class="benefit-text">Reach Muslim families at a meaningful moment — when they're honouring loved ones and feeling connected to their community.</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">💝</div>
+        <div class="benefit-title">Values aligned</div>
+        <div class="benefit-text">Your brand is associated with Sadaqah Jariyah and community service — the most powerful form of trust.</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">📊</div>
+        <div class="benefit-title">Track redemptions</div>
+        <div class="benefit-text">See exactly how many codes were claimed and which milestone triggered the reward.</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🆓</div>
+        <div class="benefit-title">Free to join</div>
+        <div class="benefit-text">No upfront cost. You set the discount, we handle the distribution. You only give the discount when a code is redeemed.</div>
+      </div>
+    </div>
+
+    <!-- Registration form -->
+    <div class="form-card" id="formCard">
+
+      <div class="form-section-title">Business details</div>
+      <div class="field">
+        <label for="bizName">Business name</label>
+        <input type="text" id="bizName" placeholder="Al-Noor Halal Butchers" />
+      </div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;">
+          <label for="bizCity">City</label>
+          <input type="text" id="bizCity" placeholder="Leeds" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="bizWebsite">Website <span class="optional">(optional)</span></label>
+          <input type="url" id="bizWebsite" placeholder="https://yourbusiness.com" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label for="bizDescription">Brief description of your business</label>
+        <textarea id="bizDescription" placeholder="We are a halal butcher in Leeds specialising in..."></textarea>
+      </div>
+
+      <div class="form-section-title">Business category</div>
+      <div class="category-grid" id="categoryGrid">
+        <div class="cat-pill" onclick="selectCategory('Food & Halal',this)"><span class="cat-icon">🍖</span>Food & Halal</div>
+        <div class="cat-pill" onclick="selectCategory('Islamic Books',this)"><span class="cat-icon">📚</span>Islamic Books</div>
+        <div class="cat-pill" onclick="selectCategory('Travel & Hajj',this)"><span class="cat-icon">✈️</span>Travel & Hajj</div>
+        <div class="cat-pill" onclick="selectCategory('Clothing & Modest Fashion',this)"><span class="cat-icon">👗</span>Modest Fashion</div>
+        <div class="cat-pill" onclick="selectCategory('Gifts & Home',this)"><span class="cat-icon">🎁</span>Gifts & Home</div>
+        <div class="cat-pill" onclick="selectCategory('Health & Wellness',this)"><span class="cat-icon">💊</span>Health & Wellness</div>
+        <div class="cat-pill" onclick="selectCategory('Islamic Finance',this)"><span class="cat-icon">🏦</span>Islamic Finance</div>
+        <div class="cat-pill" onclick="selectCategory('Education',this)"><span class="cat-icon">🎓</span>Education</div>
+        <div class="cat-pill" onclick="selectCategory('Other',this)"><span class="cat-icon">⭐</span>Other</div>
+      </div>
+      <input type="hidden" id="selectedCategory" />
+
+      <div class="form-section-title">Your reward offer</div>
+      <p style="font-size:13px;color:#c9c7b9;margin:0 0 12px;">Choose which milestone(s) will unlock your reward. Users automatically receive a code when they achieve it.</p>
+
+      <div class="milestone-list">
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="first_recitation" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">🌟 First recitation</div>
+            <div class="milestone-item-sub">User submits their very first recitation on the platform</div>
+          </div>
+        </label>
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="durood_100" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">📿 100+ Durood Sharif</div>
+            <div class="milestone-item-sub">User recites Durood Sharif 100 or more times total</div>
+          </div>
+        </label>
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="khatam_complete" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">📖 Complete a Quran Khatam</div>
+            <div class="milestone-item-sub">User claims and completes a full Juz in a Khatam campaign</div>
+          </div>
+        </label>
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="three_memorials" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">🤲 Join 3 memorials</div>
+            <div class="milestone-item-sub">User participates in 3 different memorial recitations</div>
+          </div>
+        </label>
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="five_notes" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">🌸 Leave 5 memory notes</div>
+            <div class="milestone-item-sub">User leaves 5 messages on the memory wall</div>
+          </div>
+        </label>
+        <label class="milestone-item" onclick="toggleMilestone(this)">
+          <input type="checkbox" value="invite_friend" />
+          <div class="milestone-item-text">
+            <div class="milestone-item-title">👥 Invite a friend</div>
+            <div class="milestone-item-sub">User invites someone who joins the platform</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-section-title">Discount details</div>
+      <div class="discount-row">
+        <div class="field" style="margin-bottom:0;">
+          <label for="discountValue">Discount offer</label>
+          <input type="text" id="discountValue" placeholder="e.g. 20% off, Free delivery" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="codesAvailable">Number of codes</label>
+          <input type="number" id="codesAvailable" placeholder="50" min="1" max="500" value="50" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px;">
+        <label for="discountDescription">Full offer description</label>
+        <textarea id="discountDescription" placeholder="Get 20% off your next order at Al-Noor when you show this code at checkout..."></textarea>
+      </div>
+      <div class="field">
+        <label for="validUntil">Valid until <span class="optional">(optional)</span></label>
+        <input type="date" id="validUntil" />
+      </div>
+
+      <div class="form-section-title">Contact details</div>
+      <div class="field">
+        <label for="contactName">Your name</label>
+        <input type="text" id="contactName" placeholder="Ahmed Khan" />
+      </div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0;">
+          <label for="contactEmail">Email</label>
+          <input type="email" id="contactEmail" placeholder="ahmed@business.com" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="contactPhone">Phone <span class="optional">(optional)</span></label>
+          <input type="tel" id="contactPhone" placeholder="+44 7700 000000" />
+        </div>
+      </div>
+
+      <div class="notice error" id="bizError"></div>
+      <div class="notice success" id="bizSuccess"></div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:20px;padding:16px;font-size:16px;" id="registerBizBtn">
+        Submit application
+      </button>
+    </div>
+
+    <!-- Pending screen -->
+    <div class="form-card pending-box" id="pendingBox">
+      <div class="pending-icon">🤝</div>
+      <h2>Application submitted!</h2>
+      <p>Thank you for joining Barakah Rewards. Your application is under review — we'll be in touch at <strong id="pendingBizEmail"></strong> within 48 hours.<br><br>Once approved, your offer will appear on the rewards page for our community members.</p>
+      <a href="landing.html" class="btn btn-secondary" style="display:inline-block;">Back to home</a>
+    </div>
+
+    <div class="signin-link">Already a partner? <a href="login.html">Sign in to your dashboard</a></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    var client = window.supabase.createClient(
+      window.APP_CONFIG.supabaseUrl,
+      window.APP_CONFIG.supabasePublishableKey
+    );
+
+    var selectedCategory = "";
+
+    function selectCategory(cat, el) {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-pill").forEach(function(p){ p.classList.remove("selected"); });
+      el.classList.add("selected");
+      document.getElementById("selectedCategory").value = cat;
+    }
+
+    function toggleMilestone(label) {
+      setTimeout(function() {
+        label.classList.toggle("selected", label.querySelector("input").checked);
+      }, 0);
+    }
+
+    function showError(msg) {
+      var el = document.getElementById("bizError");
+      el.textContent = msg; el.style.display = "block";
+      document.getElementById("bizSuccess").style.display = "none";
+    }
+
+    document.getElementById("registerBizBtn").addEventListener("click", async function() {
+      var btn = this;
+      var bizName    = document.getElementById("bizName").value.trim();
+      var bizCity    = document.getElementById("bizCity").value.trim();
+      var bizDesc    = document.getElementById("bizDescription").value.trim();
+      var bizWeb     = document.getElementById("bizWebsite").value.trim();
+      var contactName  = document.getElementById("contactName").value.trim();
+      var contactEmail = document.getElementById("contactEmail").value.trim();
+      var contactPhone = document.getElementById("contactPhone").value.trim();
+      var discountVal  = document.getElementById("discountValue").value.trim();
+      var discountDesc = document.getElementById("discountDescription").value.trim();
+      var codesAvail   = parseInt(document.getElementById("codesAvailable").value) || 50;
+      var validUntil   = document.getElementById("validUntil").value || null;
+
+      var selectedMilestones = Array.from(document.querySelectorAll(".milestone-item input:checked")).map(function(i){ return i.value; });
+
+      if (!bizName)          { showError("Please enter your business name."); return; }
+      if (!selectedCategory) { showError("Please select a business category."); return; }
+      if (!selectedMilestones.length) { showError("Please select at least one milestone."); return; }
+      if (!discountVal)      { showError("Please enter your discount offer."); return; }
+      if (!discountDesc)     { showError("Please describe your offer."); return; }
+      if (!contactName)      { showError("Please enter your name."); return; }
+      if (!contactEmail)     { showError("Please enter your email."); return; }
+
+      btn.disabled = true; btn.textContent = "Submitting...";
+
+      // Insert business
+      var bizResult = await client.from("businesses").insert({
+        business_name: bizName,
+        category: selectedCategory,
+        description: bizDesc || null,
+        website: bizWeb || null,
+        contact_name: contactName,
+        contact_email: contactEmail,
+        contact_phone: contactPhone || null,
+        city: bizCity || null,
+        status: "pending"
+      }).select().single();
+
+      if (bizResult.error) {
+        console.error(bizResult.error);
+        showError("Could not submit application. Please try again.");
+        btn.disabled = false; btn.textContent = "Submit application";
+        return;
+      }
+
+      // Insert one reward per milestone
+      for (var i = 0; i < selectedMilestones.length; i++) {
+        var milestone = selectedMilestones[i];
+        var labels = {
+          first_recitation: "First recitation",
+          durood_100: "100+ Durood Sharif",
+          khatam_complete: "Complete a Quran Khatam",
+          three_memorials: "Join 3 memorials",
+          five_notes: "Leave 5 memory notes",
+          invite_friend: "Invite a friend"
+        };
+        await client.from("rewards").insert({
+          business_id: bizResult.data.id,
+          title: discountVal + " at " + bizName,
+          description: discountDesc,
+          milestone_type: milestone,
+          milestone_label: labels[milestone] || milestone,
+          discount_value: discountVal,
+          codes_available: codesAvail,
+          valid_until: validUntil,
+          is_active: false // activated when approved
+        });
+      }
+
+      document.getElementById("formCard").style.display = "none";
+      document.getElementById("pendingBox").style.display = "block";
+      document.getElementById("pendingBizEmail").textContent = contactEmail;
+    });
+  </script>
+  <script src="nav.js"></script>
+</body>
+</html>

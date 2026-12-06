@@ -3,8 +3,15 @@
 // uses this instead. On the website it does nothing.
 import { BleClient, numbersToDataView } from "@capacitor-community/bluetooth-le";
 import { Capacitor } from "@capacitor/core";
+import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 
 if (Capacitor.isNativePlatform()) {
+  // Native vibration feedback for counting (Safari on iPhone has none)
+  window.KhatamHaptics = {
+    tap: () => Haptics.impact({ style: ImpactStyle.Light }).catch(() => {}),
+    medium: () => Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {}),
+    success: () => Haptics.notification({ type: NotificationType.Success }).catch(() => {})
+  };
   window.KhatamBLE = {
     async connect({ service, rx, tx, namePrefixes, onLine, onDisconnect }) {
       await BleClient.initialize({ androidNeverForLocation: true });

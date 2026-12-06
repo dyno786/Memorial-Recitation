@@ -179,7 +179,7 @@
         <div class="opt-in-box">
           <div class="opt-in-row">
             <input type="checkbox" id="consentTerms" />
-            <label for="consentTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. <strong>Required.</strong></label>
+            <label for="consentTerms">I agree to the <a href="terms.html" target="_blank">Terms of Service</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>. <strong>Required.</strong></label>
           </div>
           <div class="opt-in-row">
             <input type="checkbox" id="consentMarketing" />
@@ -384,7 +384,7 @@
     async function doForgotPassword() {
       var email = document.getElementById("loginEmail").value.trim();
       if (!email) { showError("loginError","Enter your email address above first."); return; }
-      var r = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/register.html" });
+      var r = await client.auth.resetPasswordForEmail(email, { redirectTo: (window.APP_CONFIG.siteUrl || window.location.href.replace(/[^/]*$/,"")) + "login.html" });
       if (r.error) { showError("loginError", r.error.message); return; }
       showError("loginError","✓ Password reset email sent. Check your inbox.");
       document.getElementById("loginError").style.color = "#3dd68c";

@@ -39,6 +39,7 @@
   <script src="pwa.js" defer></script>
 </head>
 <body>
+  <script>if(/type=recovery/.test(location.hash)) location.replace("reset.html"+location.hash);</script>
   <div class="login-shell">
     <div class="login-header">
       <p class="eyebrow">Memorial Recitation Platform</p>

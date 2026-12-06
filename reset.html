@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Reset Password — Khatam</title>
+  <meta name="theme-color" content="#03110f" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:#03110f; }
+    .shell { width:min(460px,100%); }
+    .head { text-align:center; margin-bottom:24px; }
+    .head .eyebrow { color:#caa85c; font-size:13px; margin:0 0 6px; }
+    .head h1 { font-size:26px; margin:0 0 8px; }
+    .head p { color:#c9c7b9; font-size:14px; margin:0; line-height:1.6; }
+    .card { background:linear-gradient(90deg,#0d1e18,#10241d); border:1px solid rgba(255,255,255,.08); border-radius:22px; padding:26px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:13px; color:#c9c7b9; margin-bottom:6px; }
+    .field input { width:100%; border:none; outline:none; border-radius:12px; padding:13px 14px; background:#1a3028; color:#fff; font-size:16px; box-sizing:border-box; }
+    .notice { padding:12px 16px; border-radius:12px; font-size:14px; line-height:1.6; margin-top:14px; display:none; }
+    .notice.show { display:block; }
+    .notice.error { background:rgba(232,112,112,.1); border:1px solid rgba(232,112,112,.3); color:#e87070; }
+    .notice.ok { background:rgba(61,214,140,.1); border:1px solid rgba(61,214,140,.3); color:#3dd68c; }
+    .back { text-align:center; margin-top:18px; font-size:14px; }
+    .back a { color:#caa85c; }
+  </style>
+  <!-- Khatam app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khatam" />
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <!-- Step 1: ask for email -->
+    <div id="requestView">
+      <div class="head">
+        <p class="eyebrow">Khatam</p>
+        <h1>Forgot your password?</h1>
+        <p>Enter your email and we'll send you a link to choose a new one.</p>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="ahmed@example.com" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:15px;font-size:16px;" id="sendBtn">Send reset link</button>
+        <div class="notice" id="requestMsg"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: arrived from the email link -->
+    <div id="newView" style="display:none;">
+      <div class="head">
+        <p class="eyebrow">Khatam</p>
+        <h1>Choose a new password</h1>
+        <p>At least 8 characters.</p>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label for="pw1">New password</label>
+          <input id="pw1" type="password" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="pw2">Confirm new password</label>
+          <input id="pw2" type="password" autocomplete="new-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:15px;font-size:16px;" id="saveBtn">Save new password</button>
+        <div class="notice" id="newMsg"></div>
+      </div>
+    </div>
+
+    <div class="back"><a href="login.html">← Back to sign in</a></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    var client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabasePublishableKey);
+    function msg(id, text, kind) { var el = document.getElementById(id); el.textContent = text; el.className = "notice show " + kind; }
+    var siteBase = window.APP_CONFIG.siteUrl || location.href.replace(/[^/]*$/, "");
+
+    if (/type=recovery/.test(location.hash)) {
+      document.getElementById("requestView").style.display = "none";
+      document.getElementById("newView").style.display = "block";
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", async function () {
+      var email = document.getElementById("email").value.trim();
+      if (!email) { msg("requestMsg", "Please enter your email address.", "error"); return; }
+      this.disabled = true;
+      // login.html is already on Supabase's allowed redirect list; it forwards to this page.
+      var r = await client.auth.resetPasswordForEmail(email, { redirectTo: siteBase + "login.html" });
+      this.disabled = false;
+      if (r.error) { msg("requestMsg", r.error.message, "error"); return; }
+      msg("requestMsg", "✓ If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.", "ok");
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async function () {
+      var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value;
+      if (a.length < 8) { msg("newMsg", "Password must be at least 8 characters.", "error"); return; }
+      if (a !== b) { msg("newMsg", "Passwords do not match.", "error"); return; }
+      this.disabled = true;
+      var r = await client.auth.updateUser({ password: a });
+      this.disabled = false;
+      if (r.error) { msg("newMsg", r.error.message + " — the link may have expired. Request a new one.", "error"); return; }
+      msg("newMsg", "✓ Password updated. Taking you to your dashboard…", "ok");
+      setTimeout(function () { location.replace("dashboard.html"); }, 1500);
+    });
+  </script>
+</body>
+</html>

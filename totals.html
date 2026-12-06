@@ -221,7 +221,7 @@
     function generateQR() {
       var el = document.getElementById("qrDiv");
       if (!el || !memorialSlug) return;
-      var url = window.location.origin + window.location.pathname.replace("totals.html","recite.html") + "?slug=" + encodeURIComponent(memorialSlug);
+      var url = (window.APP_CONFIG.siteUrl || (window.location.origin + window.location.pathname.replace(/[^/]*$/,""))) + "recite.html?slug=" + encodeURIComponent(memorialSlug);
       el.innerHTML = "";
       new QRCode(el, { text: url, width: 180, height: 180, colorDark:"#000", colorLight:"#fff" });
     }

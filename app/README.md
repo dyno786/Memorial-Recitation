@@ -1,67 +1,56 @@
-# Khatam — App Store & Google Play build
+# Khatam — iPhone app (App Store)
 
-This folder turns the Khatam website into a real iPhone and Android app using
+This folder turns the Khatam website into a real iPhone app using
 [Capacitor](https://capacitorjs.com). The app shows the same pages as the website,
-plus native Bluetooth (for the ring counter) and native haptics.
+plus native Bluetooth (for the ring counter) and native vibration feedback.
 
-You only need this folder when building the store apps. The website on GitHub Pages
-works on its own.
+**You don't need a Mac.** GitHub builds the app on its own Mac computers and sends
+it to App Store Connect, using the App Store Connect API key from your
+CC Hair N Beauty LTD developer account.
 
-## What you need
+## One-time setup
 
-| | iPhone (App Store) | Android (Google Play) |
-|---|---|---|
-| Account | Apple Developer Program — £79/year | Google Play Console — $25 once |
-| Computer | A Mac with **Xcode** (free, from the Mac App Store) | Any computer with **Android Studio** |
-| Also | Node.js 22+ | Node.js 22+ |
+1. **Secrets in this repo.** GitHub → this repo → Settings → Secrets and variables →
+   Actions → New repository secret. Add these four, the same values as in your CC apps:
+   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the whole .p8 file text), `APPLE_TEAM_ID`.
+   The key needs the **Admin** role so Apple can sign the app in the cloud.
+2. **Supabase.** Run `delete_account.sql` once in Supabase → SQL Editor. This powers
+   Account → Delete my account, which Apple requires.
+3. **First build.** Actions → **iPhone app: build and send to TestFlight** → Run workflow.
+   This registers the app ID `uk.khatam.app` with Apple.
+4. **Create the app** in App Store Connect → Apps → + → New App: iOS, name from
+   `store/listing.md`, bundle ID `uk.khatam.app`, SKU `khatam`.
+5. **Run the workflow again.** This time it uploads. After 10–30 minutes the build
+   appears under TestFlight. Add yourself as a tester and install it with the TestFlight app.
+6. **Submit.** Fill in the listing from `store/listing.md`, upload the screenshots in
+   `store/screenshots/`, choose the build, and click **Add for Review**.
 
-## First-time setup (on your Mac)
+## Every update after that
+
+Change the website as normal, then run the workflow. Raise the "Version" box
+(1.0.1, 1.1.0, …) when you want a new App Store version. The build number goes up by itself.
+
+## What's in here
+
+| File | What it does |
+|---|---|
+| `capacitor.config.json` | App name, app ID, colours |
+| `package.json` | Capacitor and plugins (Bluetooth, haptics) |
+| `scripts/build-www.js` | Copies the website into the app (leaves out SQL and this folder) |
+| `scripts/asc.py` | Registers the app ID and finds the app in App Store Connect |
+| `ble-native.src.js` | Native Bluetooth and vibration bridge, bundled into `../ble-native.js` with `npm run build:ble` |
+| `resources/` | App icon (1024px, no transparency) and launch screen |
+| `store/` | App Store listing text and screenshots |
+| `../.github/workflows/ios-testflight.yml` | The build-and-upload workflow |
+
+## Building on a Mac instead (optional)
+
+Needs Node.js 24+ and Xcode.
 
 ```bash
-git clone https://github.com/dyno786/Memorial-Recitation.git
-cd Memorial-Recitation/app
-npm install
-npm run build:www
-npx cap add ios
-npx cap add android
+cd app && npm install && npm run build:www
+npx cap add ios && npx cap open ios
 ```
 
-### iPhone: add the Bluetooth permission text (required, or Apple rejects the app)
-
-Open `app/ios/App/App/Info.plist` and add, inside the main `<dict>`:
-
-```xml
-<key>NSBluetoothAlwaysUsageDescription</key>
-<string>Khatam uses Bluetooth to connect your tasbih ring so each press is counted.</string>
-```
-
-### Android: nothing extra — the Bluetooth plugin adds its own permissions.
-
-## Every time you update the website
-
-```bash
-cd app
-npm run ios        # copies the site in, then opens Xcode
-npm run android    # copies the site in, then opens Android Studio
-```
-
-In Xcode: choose your team under *Signing & Capabilities*, pick
-*Any iOS Device*, then **Product → Archive → Distribute App → App Store Connect**.
-
-## App Store listing checklist
-
-- App name: **Khatam**  ·  Bundle ID: `uk.khatam.app`
-- Category: Lifestyle (secondary: Reference)
-- Privacy Policy URL — **required**; publish `privacy.html` first
-- Screenshots: 6.9" iPhone (1320×2868) and 13" iPad if you support iPad
-- Sign-in for Apple's reviewer: create a test account and put the email/password in
-  *App Review Information*
-- Age rating: 4+
-- Describe the native features in the review notes (ring counter over Bluetooth,
-  haptics, offline counting). Apple rejects apps that are "just a website", so this matters.
-
-## Bluetooth bridge
-
-`ble-native.src.js` is bundled into `../ble-native.js` with `npm run build:ble`.
-It only activates inside the native app; on the website, `ring.html` uses Web
-Bluetooth (Chrome/Edge) or keyboard-style rings instead.
+Then add `NSBluetoothAlwaysUsageDescription` to `ios/App/App/Info.plist`, set your team
+under Signing & Capabilities, and use Product → Archive.

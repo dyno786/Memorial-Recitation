@@ -126,6 +126,21 @@
         </table>
       </div>
     </section>
+
+    <!-- Business Applications -->
+    <section class="panel" style="margin-top:18px;">
+      <div class="section-header compact">
+        <h2>Business Applications — Barakah Rewards</h2>
+        <p>Review and approve businesses wanting to offer rewards.</p>
+      </div>
+      <div class="filter-tabs" style="margin-bottom:14px;">
+        <button class="filter-tab active" onclick="filterBiz('all',this)">All</button>
+        <button class="filter-tab" onclick="filterBiz('pending',this)">Pending</button>
+        <button class="filter-tab" onclick="filterBiz('approved',this)">Approved</button>
+        <button class="filter-tab" onclick="filterBiz('rejected',this)">Rejected</button>
+      </div>
+      <div id="bizList"><div class="muted-text">Loading businesses...</div></div>
+    </section>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -278,7 +293,55 @@
       }).join("");
     }
 
+
+    var allBizApps = [];
+    var currentBizFilter = "all";
+
+    async function loadBusinessApplications() {
+      var r = await client.from("businesses").select("*").order("created_at",{ascending:false});
+      if (r.error) { console.error(r.error); return; }
+      allBizApps = r.data || [];
+      renderBizApps();
+    }
+
+    function filterBiz(filter, btn) {
+      currentBizFilter = filter;
+      document.querySelectorAll("#bizList").forEach(function(){});
+      var tabs = document.querySelectorAll(".filter-tabs:last-of-type .filter-tab");
+      tabs.forEach(function(t){ t.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      renderBizApps();
+    }
+
+    function renderBizApps() {
+      var list = document.getElementById("bizList");
+      var filtered = currentBizFilter === "all" ? allBizApps : allBizApps.filter(function(b){ return b.status === currentBizFilter; });
+      if (!filtered.length) { list.innerHTML = "<div class='muted-text'>No applications found.</div>"; return; }
+      list.innerHTML = filtered.map(function(biz) {
+        var statusClass = biz.status === "approved" ? "pill-approved" : biz.status === "rejected" ? "pill-rejected" : "pill-pending";
+        var actions = biz.status === "pending"
+          ? "<button class='btn-approve' onclick='updateBiz(\""+biz.id+"\",\"approved\")'>Approve & Activate</button><button class='btn-reject' onclick='updateBiz(\""+biz.id+"\",\"rejected\")'>Reject</button>"
+          : "<span class='muted-text' style='font-size:13px;'>Reviewed</span>";
+        return "<div class='app-card "+biz.status+"'><div style='display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;flex-wrap:wrap;'><h3 class='app-name'>"+biz.business_name+"</h3><span class='status-pill "+statusClass+"'>"+biz.status.charAt(0).toUpperCase()+biz.status.slice(1)+"</span></div><p class='app-meta'>📂 "+biz.category+" · 📍 "+(biz.city||"-")+"<br>👤 "+biz.contact_name+" · ✉️ "+biz.contact_email+(biz.contact_phone?" · 📞 "+biz.contact_phone:"")+(biz.website?"<br>🌐 "+biz.website:"")+"<br>"+biz.description+"</p><div class='app-actions'>"+actions+"</div></div>";
+      }).join("");
+    }
+
+    async function updateBiz(bizId, status) {
+      await client.from("businesses").update({ status: status, approved_at: new Date().toISOString() }).eq("id", bizId);
+      if (status === "approved") {
+        await client.from("rewards").update({ is_active: true }).eq("business_id", bizId);
+      }
+      await loadBusinessApplications();
+    }
+
+    // Load biz apps when dashboard shows
+    var origShowDashboard = showDashboard;
+    showDashboard = function(email) {
+      origShowDashboard(email);
+      loadBusinessApplications();
+    };
     initAuth();
+
   </script>
   <script src="nav.js"></script>
 </body>

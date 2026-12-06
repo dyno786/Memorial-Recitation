@@ -206,7 +206,7 @@ async function loadMemorial() {
   // WhatsApp
   var wa=document.getElementById("whatsappShareBtn");
   if(wa){
-    var shareUrl=window.location.origin+window.location.pathname+"?slug="+encodeURIComponent(memorialSlug);
+    var shareUrl=(window.APP_CONFIG.siteUrl||(window.location.origin+window.location.pathname.replace(/[^/]*$/,"")))+"recite.html?slug="+encodeURIComponent(memorialSlug);
     var msg="Please recite and make dua for "+(currentMemorial.full_name||"the deceased")+". Join the collective Quran Khatam: "+shareUrl;
     wa.href="https://wa.me/?text="+encodeURIComponent(msg);
   }
@@ -558,3 +558,34 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   });
 });
+
+// ── No-slug redirect ──────────────────────────────────────────
+(function() {
+  var path = window.location.pathname;
+  if (path.endsWith("recite.html")) {
+    var slug = new URLSearchParams(window.location.search).get("slug");
+    if (!slug) {
+      document.getElementById("noSlugMsg") && (document.getElementById("noSlugMsg").style.display = "block");
+      document.getElementById("memorialApp") && (document.getElementById("memorialApp").style.display = "none");
+    }
+  }
+})();
+
+// ── Reciprocal sharing ────────────────────────────────────────
+async function handleReciprocalSharing(memorialId, visitorUserId) {
+  if (!memorialClient || !visitorUserId || !memorialId) return;
+  try {
+    // Check if visitor has their own memorials
+    var s = await memorialClient.auth.getSession();
+    if (!s.data || !s.data.session) return;
+    var uid = s.data.session.user.id;
+
+    // Log that this user visited this memorial
+    await memorialClient.from("memorial_shares").upsert({
+      from_memorial_id: memorialId,
+      to_user_id: uid,
+      from_user_id: uid,
+      shared_at: new Date().toISOString()
+    }, { onConflict: "from_memorial_id,to_user_id" });
+  } catch(e) { console.log("Reciprocal sharing skipped:", e.message); }
+}

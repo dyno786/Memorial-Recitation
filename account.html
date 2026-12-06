@@ -140,6 +140,14 @@
       </div>
     </div>
 
+    <!-- Legal + delete account -->
+    <div style="margin-top:14px;display:grid;gap:8px;">
+      <a href="privacy.html" class="action-item"><span><span class="action-icon">🔒</span>Privacy Policy</span><span class="action-arrow">›</span></a>
+      <a href="terms.html" class="action-item"><span><span class="action-icon">📄</span>Terms of Service</span><span class="action-arrow">›</span></a>
+      <button class="action-item danger" id="deleteAccountBtn"><span><span class="action-icon">🗑️</span>Delete my account</span><span class="action-arrow">›</span></button>
+    </div>
+    <div class="notice error" id="deleteNotice"></div>
+
     <!-- Password reset notice -->
     <div class="notice success" id="pwResetNotice" style="margin-top:0;">Password reset email sent — check your inbox.</div>
 
@@ -268,12 +276,35 @@
     document.getElementById("changePasswordBtn").addEventListener("click", async function() {
       if (!currentUser) return;
       var r = await client.auth.resetPasswordForEmail(currentUser.email, {
-        redirectTo: window.location.origin + "/account.html"
+        redirectTo: (window.APP_CONFIG.siteUrl || window.location.href.replace(/[^/]*$/,"")) + "login.html"
       });
       if (!r.error) {
         document.getElementById("pwResetNotice").style.display = "block";
         setTimeout(function(){ document.getElementById("pwResetNotice").style.display = "none"; }, 4000);
       }
+    });
+
+    // Delete account (Apple 5.1.1(v) / UK GDPR right to erasure)
+    document.getElementById("deleteAccountBtn").addEventListener("click", async function() {
+      if (!currentUser) return;
+      var ok = confirm("Delete your Khatam account permanently?\n\nYour profile, settings, rewards and login will be erased. This cannot be undone.\n\nRecitations you made for a memorial stay in its totals (they are counted under the name you entered, not your account).");
+      if (!ok) return;
+      var typed = prompt('To confirm, type DELETE');
+      if (!typed || typed.trim().toUpperCase() !== "DELETE") return;
+      var btn = this; btn.disabled = true;
+      var r = await client.rpc("delete_my_account");
+      var n = document.getElementById("deleteNotice");
+      if (r.error) {
+        btn.disabled = false;
+        n.textContent = "We couldn't delete your account automatically. Please email " + (window.APP_CONFIG.superAdminEmail || "us") + " from your account email and we'll delete it within 7 days.";
+        n.style.display = "block";
+        console.error(r.error);
+        return;
+      }
+      try { localStorage.clear(); } catch(e) {}
+      await client.auth.signOut();
+      alert("Your account has been deleted. May Allah reward you.");
+      window.location.href = "landing.html";
     });
 
     // Sign out

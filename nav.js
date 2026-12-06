@@ -112,6 +112,7 @@
         '<a href="dashboard.html" class="' + (isDashboard?"active":"") + '">Home</a>' +
         '<a href="recite.html' + q + '" class="' + (isRecite?"active":"") + '">🤲 Recite</a>' +
         '<a href="ring.html' + q + '" class="' + (isRing?"active":"") + '">📿 Ring</a>' +
+        '<a href="daily-reading.html" class="' + (path.endsWith("daily-reading.html")?"active":"") + '">📖 Daily Reading</a>' +
         '<a href="totals.html' + q + '" class="' + (isTotals?"active":"") + '">📊 Totals</a>' +
         '<a href="rewards.html" class="' + (isRewards?"active":"") + '">🌟 Rewards</a>' +
         (isApprovedMosque||isSuperAdmin ? '<a href="admin.html" class="'+(isAdmin?"active":"")+' ">🕌 Admin</a>' : '') +
@@ -143,7 +144,7 @@
         '<a href="dashboard.html" class="'+(isDashboard?"active":"")+'"><span class="bn-icon">🏠</span>Home</a>' +
         '<a href="recite.html'+q+'" class="'+(isRecite?"active":"")+'"><span class="bn-icon">🤲</span>Recite</a>' +
         '<a href="ring.html'+q+'" class="'+(isRing?"active":"")+'"><span class="bn-icon">📿</span>Ring</a>' +
-        '<a href="totals.html'+q+'" class="'+(isTotals?"active":"")+'"><span class="bn-icon">📊</span>Totals</a>' +
+        '<a href="daily-reading.html" class="'+(path.endsWith("daily-reading.html")?"active":"")+'"><span class="bn-icon">📖</span>Reading</a>' +
         '<a href="account.html" class="'+(isAccount?"active":"")+'"><span class="bn-icon">👤</span>Account</a>';
     } else {
       nav.innerHTML =

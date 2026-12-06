@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Daily Reading — Khatam</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    body { background:#03110f; color:#f5f5f0; }
+    .shell { width:min(680px,calc(100% - 32px)); margin:0 auto; padding:24px 0 90px; }
+
+    .page-header { margin-bottom:24px; }
+    .page-header h1 { font-size:clamp(22px,4vw,32px); margin:0 0 6px; }
+    .page-header p { color:#c9c7b9; font-size:14px; margin:0; }
+
+    /* date strip */
+    .date-strip { background:linear-gradient(135deg,#0d1e18,#10241d); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:14px 16px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; }
+    .date-label { font-size:14px; font-weight:bold; color:#caa85c; }
+    .date-sub { font-size:12px; color:#c9c7b9; margin-top:2px; }
+
+    /* select all */
+    .select-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .select-bar h2 { font-size:16px; margin:0; }
+    .select-all-btn { font-size:13px; color:#caa85c; background:none; border:none; cursor:pointer; font-family:inherit; padding:0; }
+    .select-all-btn:hover { text-decoration:underline; }
+
+    /* person cards */
+    .person-list { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+    .person-card { background:linear-gradient(135deg,#0d1e18,#10241d); border:2px solid rgba(255,255,255,.06); border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:border-color .15s; user-select:none; }
+    .person-card:hover { border-color:rgba(202,168,92,.2); }
+    .person-card.selected { border-color:#caa85c; background:rgba(202,168,92,.06); }
+    .person-checkbox { width:24px; height:24px; border-radius:6px; border:2px solid rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s; }
+    .person-card.selected .person-checkbox { background:#caa85c; border-color:#caa85c; }
+    .person-checkbox-tick { color:#111; font-size:14px; font-weight:bold; display:none; }
+    .person-card.selected .person-checkbox-tick { display:block; }
+    .person-avatar { width:42px; height:42px; border-radius:10px; background:rgba(202,168,92,.1); border:1px solid rgba(202,168,92,.15); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+    .person-info { flex:1; }
+    .person-name { font-size:15px; font-weight:bold; margin:0 0 2px; }
+    .person-meta { font-size:12px; color:#c9c7b9; margin:0; }
+    .person-relation { font-size:11px; color:#caa85c; margin-top:3px; display:block; }
+    .person-source { font-size:10px; color:#5a7a6a; margin-top:2px; }
+
+    /* recitation section */
+    .recite-section { background:linear-gradient(135deg,#0d1e18,#10241d); border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:20px; margin-bottom:20px; }
+    .recite-section h2 { font-size:16px; margin:0 0 6px; }
+    .recite-section p { font-size:13px; color:#c9c7b9; margin:0 0 16px; }
+
+    .counter-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .counter-item { background:rgba(255,255,255,.03); border-radius:12px; padding:12px; text-align:center; }
+    .counter-name { font-size:13px; font-weight:bold; margin-bottom:8px; }
+    .counter-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+    .count-btn { width:40px; height:40px; border:none; border-radius:10px; background:#caa85c; color:#111; font-size:22px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .count-btn:active { transform:scale(.93); }
+    .count-display { min-width:44px; height:40px; border-radius:10px; background:#173026; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:bold; }
+
+    /* selected summary */
+    .selected-summary { background:rgba(202,168,92,.08); border:1px solid rgba(202,168,92,.25); border-radius:14px; padding:14px 16px; margin-bottom:20px; display:none; }
+    .selected-summary h3 { font-size:14px; color:#caa85c; margin:0 0 8px; }
+    .selected-names { display:flex; flex-wrap:wrap; gap:6px; }
+    .selected-name-pill { background:#173026; color:#caa85c; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:bold; }
+
+    /* whatsapp section */
+    .wa-section { background:linear-gradient(135deg,#0d1e18,#10241d); border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:20px; margin-bottom:20px; }
+    .wa-section h2 { font-size:16px; margin:0 0 6px; }
+    .wa-section p { font-size:13px; color:#c9c7b9; margin:0 0 16px; }
+    .wa-person-list { display:flex; flex-direction:column; gap:8px; }
+    .wa-item { background:rgba(255,255,255,.03); border-radius:12px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .wa-item-info { }
+    .wa-item-name { font-size:14px; font-weight:bold; }
+    .wa-item-meta { font-size:12px; color:#c9c7b9; margin-top:2px; }
+    .wa-send-btn { background:#1a472a; color:#7dd8a0; border:1px solid rgba(125,216,160,.3); border-radius:10px; padding:8px 14px; font-size:12px; font-weight:bold; cursor:pointer; font-family:inherit; white-space:nowrap; }
+    .wa-send-btn:hover { background:#1f5230; }
+    .wa-send-btn.sent { background:#173026; color:#5a7a6a; border-color:rgba(255,255,255,.06); cursor:default; }
+
+    /* save btn */
+    .save-btn { width:100%; padding:16px; font-size:16px; border-radius:14px; border:none; background:#caa85c; color:#111; font-weight:bold; cursor:pointer; font-family:inherit; margin-bottom:12px; }
+    .save-btn:hover { background:#d4b46a; }
+    .save-btn:disabled { background:#3d4a44; color:#888; cursor:default; }
+
+    .notice { padding:12px 14px; border-radius:12px; font-size:13px; margin-top:8px; display:none; }
+    .notice.success { background:rgba(61,214,140,.08); border:1px solid rgba(61,214,140,.25); color:#3dd68c; }
+
+    .empty-state { text-align:center; padding:32px; color:#c9c7b9; }
+    .empty-icon { font-size:40px; margin-bottom:12px; }
+
+    @media(max-width:480px) { .counter-grid { grid-template-columns:1fr; } }
+  </style>
+  <meta name="theme-color" content="#03110f" />
+  <!-- Khatam app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Khatam" />
+  <script src="pwa.js" defer></script>
+</head>
+<body>
+<div class="shell">
+
+  <div class="page-header">
+    <p class="eyebrow" style="color:#caa85c;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">Daily Recitation</p>
+    <h1>My daily reading 🤲</h1>
+    <p>Select who you are reciting for today, record your recitations, then send each family a personalised message.</p>
+  </div>
+
+  <!-- Date -->
+  <div class="date-strip">
+    <div>
+      <div class="date-label" id="todayDate">Loading...</div>
+      <div class="date-sub">Your recitations today will be sent to each selected person's memorial</div>
+    </div>
+    <div style="font-size:24px;">🌙</div>
+  </div>
+
+  <!-- Person selector -->
+  <div class="select-bar">
+    <h2>Who are you reciting for?</h2>
+    <button class="select-all-btn" id="selectAllBtn" onclick="toggleSelectAll()">Select all</button>
+  </div>
+
+  <div class="person-list" id="personList">
+    <div class="empty-state"><div class="empty-icon">⏳</div><p>Loading your memorials...</p></div>
+  </div>
+
+  <!-- Selected summary -->
+  <div class="selected-summary" id="selectedSummary">
+    <h3>Reading for:</h3>
+    <div class="selected-names" id="selectedNames"></div>
+  </div>
+
+  <!-- Recitations -->
+  <div class="recite-section">
+    <h2>Your recitations today</h2>
+    <p>Each count will be sent to every selected person's memorial. The full amount — not split.</p>
+    <div class="counter-grid" id="counterGrid">
+      <!-- built by JS -->
+    </div>
+  </div>
+
+  <!-- WhatsApp messages -->
+  <div class="wa-section" id="waSection" style="display:none;">
+    <h2>💬 Send Sadaqah messages</h2>
+    <p>Send a personalised WhatsApp message to each family with your recitation totals.</p>
+    <div class="wa-person-list" id="waPersonList"></div>
+  </div>
+
+  <button class="save-btn" id="saveBtn" disabled>Save & log today's reading</button>
+  <div class="notice success" id="saveNotice">Today's reading saved. JazakAllah Khair. 🤲</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+var client = window.supabase.createClient(
+  window.APP_CONFIG.supabaseUrl,
+  window.APP_CONFIG.supabasePublishableKey
+);
+
+var currentUser = null;
+var allMemorials = []; // all memorials user is connected to
+var selectedIds = new Set();
+var allSelected = false;
+
+var RECITATIONS = [
+  { key:"bismillah",      name:"Bismillah" },
+  { key:"durood",         name:"Durood Sharif" },
+  { key:"fatiha",         name:"Surah Fatiha" },
+  { key:"yasin",          name:"Surah Yasin" },
+  { key:"ikhlas",         name:"Surah Ikhlas" },
+  { key:"subhanallah",    name:"Subhanallah" },
+  { key:"alhamdulillah",  name:"Alhamdulillah" },
+  { key:"astaghfirullah", name:"Astaghfirullah" },
+];
+
+var counts = {};
+RECITATIONS.forEach(function(r){ counts[r.key] = 0; });
+
+// ── init ──────────────────────────────────────────────────────
+async function init() {
+  var s = await client.auth.getSession();
+  if (!s.data || !s.data.session) { window.location.href = "login.html"; return; }
+  currentUser = s.data.session.user;
+
+  var now = new Date();
+  document.getElementById("todayDate").textContent = now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  buildCounterGrid();
+  await loadMemorials();
+}
+
+function buildCounterGrid() {
+  var grid = document.getElementById("counterGrid");
+  grid.innerHTML = RECITATIONS.map(function(r) {
+    return '<div class="counter-item">' +
+      '<div class="counter-name">'+r.name+'</div>' +
+      '<div class="counter-row">' +
+      '<button class="count-btn" onclick="adjust(\''+r.key+'\',-1)">−</button>' +
+      '<div class="count-display" id="cnt-'+r.key+'">0</div>' +
+      '<button class="count-btn" onclick="adjust(\''+r.key+'\',1)">+</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+function adjust(key, delta) {
+  counts[key] = Math.max(0, counts[key] + delta);
+  document.getElementById("cnt-"+key).textContent = counts[key];
+  updateSaveBtn();
+}
+
+// ── load memorials ────────────────────────────────────────────
+async function loadMemorials() {
+  var list = document.getElementById("personList");
+  var saved = null;
+  try { var raw = localStorage.getItem("memorial_user_details"); if(raw) saved=JSON.parse(raw); } catch(e){}
+  var userName = saved ? (saved.relation==="Anonymous"?"Anonymous":saved.name) : null;
+
+  // Memorials user has joined via participants
+  var joined = [];
+  if (userName) {
+    var pr = await client.from("participants").select("memorial_id").eq("name", userName);
+    if (pr.data && pr.data.length) {
+      var ids = pr.data.map(function(p){ return p.memorial_id; });
+      var mr = await client.from("memorials").select("*").in("id", ids);
+      if (mr.data) {
+        mr.data.forEach(function(m){ m._source = "joined"; });
+        joined = mr.data;
+      }
+    }
+  }
+
+  // Memorials user created (mosque/admin)
+  var created = [];
+  var isSuperAdmin = currentUser.email === (window.APP_CONFIG && window.APP_CONFIG.superAdminEmail);
+  if (isSuperAdmin) {
+    var cr = await client.from("memorials").select("*").order("created_at",{ascending:false});
+    if (cr.data) {
+      cr.data.forEach(function(m){ m._source = "created"; });
+      // avoid dupes
+      var joinedIds = new Set(joined.map(function(m){ return m.id; }));
+      created = cr.data.filter(function(m){ return !joinedIds.has(m.id); });
+    }
+  }
+
+  allMemorials = joined.concat(created);
+
+  if (!allMemorials.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🔗</div><h3>No memorials yet</h3><p>Open a memorial link shared with you via WhatsApp to join it, then come back here.</p></div>';
+    return;
+  }
+
+  renderPersonList();
+}
+
+function renderPersonList() {
+  var list = document.getElementById("personList");
+  list.innerHTML = allMemorials.map(function(m) {
+    var isSelected = selectedIds.has(m.id);
+    var initials = m.full_name.split(" ").map(function(n){return n[0]||"";}).join("").slice(0,2).toUpperCase();
+    return '<div class="person-card'+(isSelected?" selected":"")+'" id="pc-'+m.id+'" onclick="togglePerson(\''+m.id+'\')">' +
+      '<div class="person-checkbox"><span class="person-checkbox-tick">✓</span></div>' +
+      '<div class="person-avatar">'+initials+'</div>' +
+      '<div class="person-info">' +
+      '<p class="person-name">'+escH(m.full_name)+'</p>' +
+      '<p class="person-meta">'+(m.mosque_name?escH(m.mosque_name):m.uk_city||"")+'</p>' +
+      '<span class="person-source">'+(m._source==="created"?"Created by you":"Shared with you")+'</span>' +
+      '</div></div>';
+  }).join("");
+}
+
+function togglePerson(id) {
+  if (selectedIds.has(id)) { selectedIds.delete(id); }
+  else { selectedIds.add(id); }
+  var card = document.getElementById("pc-"+id);
+  if (card) card.classList.toggle("selected", selectedIds.has(id));
+  updateSelectedSummary();
+  updateSaveBtn();
+  updateWaSection();
+}
+
+function toggleSelectAll() {
+  allSelected = !allSelected;
+  if (allSelected) {
+    allMemorials.forEach(function(m){ selectedIds.add(m.id); });
+    document.getElementById("selectAllBtn").textContent = "Deselect all";
+  } else {
+    selectedIds.clear();
+    document.getElementById("selectAllBtn").textContent = "Select all";
+  }
+  renderPersonList();
+  updateSelectedSummary();
+  updateSaveBtn();
+  updateWaSection();
+}
+
+function updateSelectedSummary() {
+  var summary = document.getElementById("selectedSummary");
+  var namesEl = document.getElementById("selectedNames");
+  if (selectedIds.size === 0) { summary.style.display="none"; return; }
+  summary.style.display = "block";
+  var selected = allMemorials.filter(function(m){ return selectedIds.has(m.id); });
+  namesEl.innerHTML = selected.map(function(m){
+    return '<span class="selected-name-pill">'+escH(m.full_name)+'</span>';
+  }).join("");
+}
+
+function updateSaveBtn() {
+  var hasRecitations = Object.values(counts).some(function(v){ return v > 0; });
+  var hasSelected = selectedIds.size > 0;
+  document.getElementById("saveBtn").disabled = !(hasRecitations && hasSelected);
+}
+
+function updateWaSection() {
+  var section = document.getElementById("waSection");
+  var waList = document.getElementById("waPersonList");
+  if (selectedIds.size === 0) { section.style.display="none"; return; }
+  section.style.display = "block";
+  var selected = allMemorials.filter(function(m){ return selectedIds.has(m.id); });
+  waList.innerHTML = selected.map(function(m) {
+    return '<div class="wa-item" id="wa-'+m.id+'">' +
+      '<div class="wa-item-info">' +
+      '<div class="wa-item-name">'+escH(m.full_name)+'\'s family</div>' +
+      '<div class="wa-item-meta">Personalised message with your recitation totals</div>' +
+      '</div>' +
+      '<button class="wa-send-btn" onclick="sendWhatsApp(\''+m.id+'\',\''+escH(m.full_name)+'\')">💬 Send via WhatsApp</button>' +
+      '</div>';
+  }).join("");
+}
+
+function buildWhatsAppMessage(deceasedName) {
+  var lines = ["Assalamu Alaikum,", ""];
+  lines.push("Please accept this Sadaqah Jariyah on behalf of myself upon your beloved "+deceasedName+".");
+  lines.push("");
+  var recitationLines = [];
+  RECITATIONS.forEach(function(r){
+    if (counts[r.key] > 0) recitationLines.push(r.name+" — "+counts[r.key]);
+  });
+  if (recitationLines.length) {
+    lines.push("Today I recited:");
+    recitationLines.forEach(function(l){ lines.push("• "+l); });
+  }
+  lines.push("");
+  lines.push("I know it is not much, but I hope this elevates them to the highest rank of Jannah al-Firdaus and grants you and your family sabr.");
+  lines.push("");
+  lines.push("Please remember me and my loved ones in your duas. Ameen. \uD83E\uDD32");
+  return lines.join("\n");
+}
+
+function sendWhatsApp(memorialId, deceasedName) {
+  var msg = buildWhatsAppMessage(deceasedName);
+  var url = "https://wa.me/?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+  var btn = document.querySelector("#wa-"+memorialId+" .wa-send-btn");
+  if (btn) { btn.textContent = "✓ Sent"; btn.classList.add("sent"); btn.disabled = true; }
+}
+
+// ── save session ──────────────────────────────────────────────
+document.getElementById("saveBtn").addEventListener("click", async function() {
+  var btn = this;
+  btn.disabled = true; btn.textContent = "Saving...";
+
+  var selected = allMemorials.filter(function(m){ return selectedIds.has(m.id); });
+  var savedDetails = null;
+  try { var raw=localStorage.getItem("memorial_user_details"); if(raw) savedDetails=JSON.parse(raw); } catch(e){}
+  var participantName = savedDetails ? (savedDetails.relation==="Anonymous"?"Anonymous":savedDetails.name) : "Anonymous";
+
+  // Log recitations for each selected memorial
+  for (var i=0; i<selected.length; i++) {
+    var m = selected[i];
+    // Find or create participant
+    var pCheck = await client.from("participants").select("id").eq("memorial_id",m.id).eq("name",participantName).maybeSingle();
+    var participantId = null;
+    if (pCheck.data) {
+      participantId = pCheck.data.id;
+    } else {
+      var pInsert = await client.from("participants").insert({
+        memorial_id: m.id,
+        name: participantName,
+        uk_city: savedDetails ? savedDetails.ukCity : null,
+        relation: savedDetails ? savedDetails.relation : "Community Member"
+      }).select().single();
+      if (pInsert.data) participantId = pInsert.data.id;
+    }
+    if (!participantId) continue;
+
+    // Insert each recitation type
+    for (var j=0; j<RECITATIONS.length; j++) {
+      var r = RECITATIONS[j];
+      if (counts[r.key] <= 0) continue;
+      await client.from("quick_recitations").insert({
+        memorial_id: m.id,
+        participant_id: participantId,
+        recitation_name: r.name,
+        recitation_count: counts[r.key]
+      });
+    }
+  }
+
+  // Save session record
+  await client.from("reading_sessions").insert({
+    user_id: currentUser.id,
+    session_date: new Date().toISOString().slice(0,10),
+    memorial_ids: Array.from(selectedIds),
+    recitations: counts
+  });
+
+  btn.textContent = "Saved! JazakAllah Khair 🤲";
+  document.getElementById("saveNotice").style.display = "block";
+  updateWaSection();
+  setTimeout(function(){ document.getElementById("saveNotice").style.display="none"; }, 4000);
+});
+
+function escH(v) { return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+init();
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
