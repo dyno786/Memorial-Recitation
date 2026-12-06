@@ -11,3 +11,5 @@ CHANGELOG.md
 *.sql
 *.md
 Email summary template.html
+.wrangler
+.dev.vars*

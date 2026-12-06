@@ -2,3 +2,5 @@ node_modules/
 app/www/
 .DS_Store
 .env
+.wrangler/
+.dev.vars*
