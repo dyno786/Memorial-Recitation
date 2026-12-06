@@ -13,3 +13,4 @@ CHANGELOG.md
 Email summary template.html
 .wrangler
 .dev.vars*
+worker

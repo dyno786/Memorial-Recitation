@@ -84,17 +84,7 @@
       <p class="eyebrow">Mosque Admin</p>
       <h1>Memorial Dashboard</h1>
       <p>Sign in with your admin account.</p>
-      <div class="field">
-        <label for="loginEmail">Email address</label>
-        <input type="email" id="loginEmail" placeholder="admin@yourmosque.com" autocomplete="email" />
-      </div>
-      <div class="field">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
-      </div>
-      <button class="btn btn-primary" style="width:100%;margin-top:4px;" id="loginBtn">Sign in</button>
-      <div class="login-error" id="loginError"></div>
-      <div class="login-loading" id="loginLoading">Signing in...</div>
+      <a class="btn btn-primary" style="width:100%;margin-top:4px;display:block;text-align:center;" href="login.html?next=admin.html">Sign in with an email code</a>
     </div>
   </div>
 
@@ -234,9 +224,9 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script src="nav.js"></script>
   <script>
     // ── Supabase client ───────────────────────────────────
@@ -282,45 +272,14 @@
       document.getElementById("adminShell").style.display = "none";
     }
 
-    // ── login ─────────────────────────────────────────────
-    async function doLogin() {
-      var email = document.getElementById("loginEmail").value.trim();
-      var password = document.getElementById("loginPassword").value;
-      var errorEl = document.getElementById("loginError");
-      var loadingEl = document.getElementById("loginLoading");
-      var btn = document.getElementById("loginBtn");
-
-      errorEl.style.display = "none";
-      loadingEl.style.display = "block";
-      btn.disabled = true;
-
-      var result = await adminClient.auth.signInWithPassword({ email: email, password: password });
-
-      loadingEl.style.display = "none";
-      btn.disabled = false;
-
-      if (result.error) {
-        errorEl.textContent = result.error.message === "Invalid login credentials"
-          ? "Incorrect email or password. Please try again."
-          : result.error.message;
-        errorEl.style.display = "block";
-        document.getElementById("loginPassword").value = "";
-        return;
-      }
-
-      // onAuthStateChange handles the rest
-    }
+    // Sign-in happens on login.html (email code), which brings you back here.
 
     // ── logout ────────────────────────────────────────────
     async function doLogout() {
       await adminClient.auth.signOut();
     }
 
-    document.getElementById("loginBtn").addEventListener("click", doLogin);
     document.getElementById("logoutBtn").addEventListener("click", doLogout);
-    document.getElementById("loginPassword").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") doLogin();
-    });
 
     // ── helpers ───────────────────────────────────────────
     function slugify(text) {
@@ -329,8 +288,7 @@
     }
 
     function getBaseUrl() {
-      var url = new URL(window.location.href);
-      return url.origin + url.pathname.replace(/admin\.html$/, "");
+      return window.APP_CONFIG.siteUrl;   // public web address, also correct inside the iPhone app
     }
 
     function showNotice(html) {

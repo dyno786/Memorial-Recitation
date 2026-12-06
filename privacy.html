@@ -45,7 +45,7 @@
 <h2>What we collect and why</h2>
 <table>
 <tr><th>Information</th><th>Why we use it</th></tr>
-<tr><td>Account details: name, email, password (stored encrypted), city, and optionally phone number and mosque</td><td>To create and secure your account, show your name to families you recite with, and contact you about your account</td></tr>
+<tr><td>Account details: name, email, city, and optionally phone number and mosque. There are no passwords: you sign in with a one-time code we email you</td><td>To create and secure your account, show your name to families you recite with, and contact you about your account</td></tr>
 <tr><td>Reader details you enter on a memorial: name, UK city, city in Pakistan, relation to the deceased</td><td>So the family can see who recited for their loved one</td></tr>
 <tr><td>Recitations, Juz claims, Fatiha requests and Memory Wall notes</td><td>To show live totals, the Quran Khatam board and the memory wall to the family and community</td></tr>
 <tr><td>Memorial details entered by families or mosques: the name of the deceased, dates, mosque, family contact</td><td>To run the memorial page and invite the family head</td></tr>
@@ -60,12 +60,12 @@
 <p>If you connect a tasbih ring or button, the app only receives button presses from it, which it turns into counts. We do not collect your location, contacts or any other data from Bluetooth.</p>
 
 <h2>On your device</h2>
-<p>The app saves your reader name, ring settings and any counts that have not been sent yet on your own device, so they survive a lost signal. This is not used for tracking. Deleting the app or clearing your browser data removes it.</p>
+<p>The app saves your reader name, ring settings, any counts not yet sent, and a random device number on your own device. The device number keeps your counts separate from other readers with the same name; it isn't linked to who you are and isn't used for tracking. Deleting the app or clearing your browser data removes it.</p>
 
 <h2>Who processes your data for us</h2>
 <ul>
-<li><b>Supabase</b> stores the database and handles sign-in (servers in the EU).</li>
-<li><b>Resend</b> sends account and notification emails.</li>
+<li><b>Cloudflare</b> hosts the website, runs our servers and stores the database (primary storage in Western Europe), and protects the service from attacks.</li>
+<li><b>Resend</b> sends sign-in codes and notification emails.</li>
 <li><b>GitHub Pages</b> hosts the website, and <b>jsDelivr</b> delivers code libraries. Like any web host, they may log your IP address briefly for security.</li>
 <li><b>Apple</b> delivers the iPhone app and, if you agree, shares anonymous crash reports with us.</li>
 </ul>
@@ -83,8 +83,8 @@
 <h2>Changes</h2>
 <p>If we change this policy, we will update the date above, and we will tell you in the app if the change is significant.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="khatam-db.js"></script>
 <script src="nav.js"></script>
 </body>
 </html>

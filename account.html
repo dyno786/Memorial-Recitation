@@ -129,10 +129,6 @@
           <span><span class="action-icon">🌟</span>Barakah Rewards</span>
           <span class="action-arrow">›</span>
         </a>
-        <button class="action-item" id="changePasswordBtn">
-          <span><span class="action-icon">🔑</span>Change password</span>
-          <span class="action-arrow">›</span>
-        </button>
         <button class="action-item danger" id="signOutBtn">
           <span><span class="action-icon">🚪</span>Sign out</span>
           <span class="action-arrow">›</span>
@@ -148,18 +144,13 @@
     </div>
     <div class="notice error" id="deleteNotice"></div>
 
-    <!-- Password reset notice -->
-    <div class="notice success" id="pwResetNotice" style="margin-top:0;">Password reset email sent — check your inbox.</div>
 
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
-    var client = window.supabase.createClient(
-      window.APP_CONFIG.supabaseUrl,
-      window.APP_CONFIG.supabasePublishableKey
-    );
+    var client = window.supabase.createClient();
 
     var currentUser = null;
     var currentProfile = null;
@@ -270,18 +261,6 @@
         document.getElementById("viewMode").style.display = "block";
         document.getElementById("editMode").style.display = "none";
       }, 1500);
-    });
-
-    // Change password
-    document.getElementById("changePasswordBtn").addEventListener("click", async function() {
-      if (!currentUser) return;
-      var r = await client.auth.resetPasswordForEmail(currentUser.email, {
-        redirectTo: (window.APP_CONFIG.siteUrl || window.location.href.replace(/[^/]*$/,"")) + "login.html"
-      });
-      if (!r.error) {
-        document.getElementById("pwResetNotice").style.display = "block";
-        setTimeout(function(){ document.getElementById("pwResetNotice").style.display = "none"; }, 4000);
-      }
     });
 
     // Delete account (Apple 5.1.1(v) / UK GDPR right to erasure)

@@ -138,8 +138,8 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
     var client = window.supabase.createClient(
       window.APP_CONFIG.supabaseUrl,
@@ -311,14 +311,10 @@
     async function claimReward(rewardId, bizName, discountVal, description) {
       if (!currentUser) { window.location.href = "login.html"; return; }
 
-      var freeCode = await client.from("reward_codes").select("*").eq("reward_id", rewardId).eq("is_claimed", false).limit(1);
-      if (freeCode.error || !freeCode.data || !freeCode.data.length) {
-        alert("No codes available right now. Please check back later."); return;
-      }
-
-      var code = freeCode.data[0];
-      await client.from("reward_codes").update({ is_claimed:true, claimed_by:currentUser.id, claimed_at:new Date().toISOString() }).eq("id",code.id);
-      await client.from("rewards").update({ codes_claimed: client.rpc("increment_claimed", {reward_id: rewardId}) }).eq("id",rewardId);
+      // The server hands out one unused code, safely, even if many people tap at once
+      var claimed = await client.rpc("claim_reward", { reward_id: rewardId });
+      if (claimed.error || !claimed.data) { alert((claimed.error && claimed.error.message) || "No codes available right now. Please check back later."); return; }
+      var code = claimed.data;
 
       currentCode = code.code;
       document.getElementById("codeText").textContent = code.code;

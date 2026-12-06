@@ -36,81 +36,14 @@
 </head>
 <body>
   <div class="shell">
-    <!-- Step 1: ask for email -->
-    <div id="requestView">
-      <div class="head">
-        <p class="eyebrow">Khatam</p>
-        <h1>Forgot your password?</h1>
-        <p>Enter your email and we'll send you a link to choose a new one.</p>
-      </div>
-      <div class="card">
-        <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" type="email" autocomplete="email" placeholder="ahmed@example.com" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;padding:15px;font-size:16px;" id="sendBtn">Send reset link</button>
-        <div class="notice" id="requestMsg"></div>
-      </div>
+    <div class="head">
+      <p class="eyebrow">Khatam</p>
+      <h1>No password needed</h1>
+      <p>Khatam now signs you in with a 6-digit code sent to your email, so there's nothing to reset.</p>
     </div>
-
-    <!-- Step 2: arrived from the email link -->
-    <div id="newView" style="display:none;">
-      <div class="head">
-        <p class="eyebrow">Khatam</p>
-        <h1>Choose a new password</h1>
-        <p>At least 8 characters.</p>
-      </div>
-      <div class="card">
-        <div class="field">
-          <label for="pw1">New password</label>
-          <input id="pw1" type="password" autocomplete="new-password" />
-        </div>
-        <div class="field">
-          <label for="pw2">Confirm new password</label>
-          <input id="pw2" type="password" autocomplete="new-password" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;padding:15px;font-size:16px;" id="saveBtn">Save new password</button>
-        <div class="notice" id="newMsg"></div>
-      </div>
+    <div class="card" style="text-align:center;">
+      <a class="btn btn-primary" style="display:block;padding:15px;font-size:16px;" href="login.html">Sign in with a code</a>
     </div>
-
-    <div class="back"><a href="login.html">← Back to sign in</a></div>
   </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script>
-    var client = window.supabase.createClient(window.APP_CONFIG.supabaseUrl, window.APP_CONFIG.supabasePublishableKey);
-    function msg(id, text, kind) { var el = document.getElementById(id); el.textContent = text; el.className = "notice show " + kind; }
-    var siteBase = window.APP_CONFIG.siteUrl || location.href.replace(/[^/]*$/, "");
-
-    if (/type=recovery/.test(location.hash)) {
-      document.getElementById("requestView").style.display = "none";
-      document.getElementById("newView").style.display = "block";
-    }
-
-    document.getElementById("sendBtn").addEventListener("click", async function () {
-      var email = document.getElementById("email").value.trim();
-      if (!email) { msg("requestMsg", "Please enter your email address.", "error"); return; }
-      this.disabled = true;
-      // login.html is already on Supabase's allowed redirect list; it forwards to this page.
-      var r = await client.auth.resetPasswordForEmail(email, { redirectTo: siteBase + "login.html" });
-      this.disabled = false;
-      if (r.error) { msg("requestMsg", r.error.message, "error"); return; }
-      msg("requestMsg", "✓ If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.", "ok");
-    });
-
-    document.getElementById("saveBtn").addEventListener("click", async function () {
-      var a = document.getElementById("pw1").value, b = document.getElementById("pw2").value;
-      if (a.length < 8) { msg("newMsg", "Password must be at least 8 characters.", "error"); return; }
-      if (a !== b) { msg("newMsg", "Passwords do not match.", "error"); return; }
-      this.disabled = true;
-      var r = await client.auth.updateUser({ password: a });
-      this.disabled = false;
-      if (r.error) { msg("newMsg", r.error.message + " — the link may have expired. Request a new one.", "error"); return; }
-      msg("newMsg", "✓ Password updated. Taking you to your dashboard…", "ok");
-      setTimeout(function () { location.replace("dashboard.html"); }, 1500);
-    });
-  </script>
 </body>
 </html>

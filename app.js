@@ -97,34 +97,42 @@ function bindTabs() {
 }
 
 // ── instant submit on + ───────────────────────────────────────
+var pendingCounts={}, countTimer=null;
 async function count(id, label, val) {
   var el=document.getElementById(id); if(!el) return;
+  if (val>0 && !currentParticipant) {
+    var card=document.getElementById("detailsCard");
+    if(card&&!card.classList.contains("open")) card.classList.add("open");
+    showToast("Please save your details first");
+    return;
+  }
   var num=parseInt(el.innerText||"0",10)+val;
-  if(num<0) num=0;
+  if(num<0) return;
   el.innerText=String(num);
-
-  if (val>0) {
-    if (!currentParticipant) {
-      el.innerText=String(num-1);
-      // open details card and prompt
-      var card=document.getElementById("detailsCard");
-      if(card&&!card.classList.contains("open")) card.classList.add("open");
-      showToast("Please save your details first");
-      return;
-    }
-    if (!currentMemorial) return;
+  if (!currentMemorial) return;
+  // Taps show straight away and are saved together every moment, so fast tapping is never lost
+  pendingCounts[label]=(pendingCounts[label]||{id:id,n:0}); pendingCounts[label].n+=val;
+  clearTimeout(countTimer); countTimer=setTimeout(flushCounts,1200);
+}
+async function flushCounts() {
+  var batch=pendingCounts; pendingCounts={};
+  var saved=0;
+  for (var label in batch) {
+    var item=batch[label];
+    if (item.n<=0) continue;
     var r=await memorialClient.from("quick_recitations").insert({
       memorial_id:currentMemorial.id, participant_id:currentParticipant.id,
-      recitation_name:label, recitation_count:1
+      recitation_name:label, recitation_count:item.n
     });
     if (r.error) {
-      console.error(r.error); el.innerText=String(num-1);
-      showToast("Could not save — try again"); return;
-    }
-    showToast(label+" recorded ✓");
-    await loadSidebarStats();
+      console.error(r.error);
+      var el=document.getElementById(item.id); if(el) el.innerText=String(Math.max(0,parseInt(el.innerText||"0",10)-item.n));
+      showToast(r.error.message||"Could not save — try again");
+    } else { saved+=item.n; showToast(label+" × "+item.n+" saved ✓"); }
   }
+  if (saved) await loadSidebarStats();
 }
+window.addEventListener("pagehide",function(){ if(Object.keys(pendingCounts).length) flushCounts(); });
 
 // ── save participant (inline form) ────────────────────────────
 async function saveParticipant(nameVal, ukCityVal, pakCityVal, relationVal) {
@@ -138,27 +146,16 @@ async function saveParticipant(nameVal, ukCityVal, pakCityVal, relationVal) {
   saveDetailsLocally(name,ukCity,pakCity,relation);
   updateDetailsBadge();
 
-  // Check existing
-  var ex=await memorialClient.from("participants").select("*")
-    .eq("memorial_id",currentMemorial.id).eq("name",finalName).limit(1);
-  if (!ex.error&&ex.data&&ex.data.length) {
-    currentParticipant=ex.data[0];
-    showToast("Welcome back, "+finalName+" ✓");
-    // collapse the details card
-    var card=document.getElementById("detailsCard");
-    if(card) card.classList.remove("open");
-    return;
-  }
-
-  var r=await memorialClient.from("participants").insert({
+  var r=await memorialClient.rpc("participant_join",{
     memorial_id:currentMemorial.id, name:finalName,
     uk_city:ukCity||null, pak_city:pakCity||null, relation:relation||null
-  }).select().single();
-  if (r.error) { console.error(r.error); showToast("Could not save — try again"); return; }
+  });
+  if (r.error) { console.error(r.error); showToast(r.error.message||"Could not save — try again"); return; }
+  var isReturning=!!currentParticipant;
   currentParticipant=r.data;
-  showToast("Details saved ✓");
+  showToast(isReturning?"Details updated ✓":"Welcome, "+finalName+" ✓");
   var card=document.getElementById("detailsCard"); if(card) card.classList.remove("open");
-  await loadSidebarStats();
+  await loadJuzBoard(); await loadSidebarStats();
 }
 
 // ── load memorial ─────────────────────────────────────────────
@@ -226,11 +223,8 @@ async function loadMemorial() {
 async function restoreParticipant() {
   var s=loadSavedDetails(); updateDetailsBadge();
   if(!s||!currentMemorial) return;
-  var name=s.relation==="Anonymous"?"Anonymous":(s.name||"");
-  if(!name) return;
-  var r=await memorialClient.from("participants").select("*")
-    .eq("memorial_id",currentMemorial.id).eq("name",name).limit(1);
-  if(!r.error&&r.data&&r.data.length) currentParticipant=r.data[0];
+  var r=await memorialClient.rpc("participant_me",{memorial_id:currentMemorial.id});
+  if(!r.error&&r.data) currentParticipant=r.data;
 }
 
 async function loadMemorialChooser() {
@@ -257,6 +251,21 @@ async function loadMemorialChooser() {
 }
 
 // ── Juz board ─────────────────────────────────────────────────
+// Tapping Claim holds the Juz for you alone for 60 seconds while you confirm.
+// Everyone else sees it held with the countdown; if you don't confirm, it's freed.
+var clockOffset=0, juzTicker=null, juzBusy=false;
+function secsLeft(until){ return Math.max(0, Math.ceil((until-(Date.now()+clockOffset))/1000)); }
+function fmtSecs(s){ return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+
+async function juzAction(name, args, okMsg) {
+  if (juzBusy) return null; juzBusy=true;
+  var r=await memorialClient.rpc(name, Object.assign({participant_id:currentParticipant&&currentParticipant.id}, args));
+  juzBusy=false;
+  if (r.error) { showToast(r.error.message); await loadJuzBoard(); return null; }
+  if (okMsg) showToast(okMsg);
+  return r.data;
+}
+
 async function loadJuzBoard() {
   var juzList=document.getElementById("juzList"); if(!juzList) return;
   if(!currentCampaign){
@@ -270,49 +279,70 @@ async function loadJuzBoard() {
   var data=r.data||[]; juzList.innerHTML="";
   for(var i=1;i<=30;i++){
     var claim=data.find(function(x){return x.juz_number===i;});
+    var isHeld=claim&&claim.status==="held"&&secsLeft(claim.held_until)>0;
+    if(claim&&claim.status==="held"&&!isHeld) claim=null;
     var isClaimed=!!claim, isCompleted=claim&&claim.status==="completed";
     var isMyJuz=claim&&currentParticipant&&claim.participant_id===currentParticipant.id;
     var claimerName=claim&&claim.participants?claim.participants.name:null;
-    var statusText=isCompleted?"Completed ✓":isClaimed?(claimerName?"Claimed by "+claimerName:"Already reserved"):"Available";
-    var btnClass=isCompleted?"completed":isClaimed?"claimed":"available";
-    var btnText=isCompleted?"Completed":(isMyJuz&&!isCompleted)?"Mark done":isClaimed?"Claimed":"Claim";
 
     var card=document.createElement("div");
     card.className="juz-card"+(isMyJuz?" my-juz":"");
-    card.innerHTML='<div class="juz-meta"><strong>Juz '+i+'</strong><span>'+statusText+'</span></div>'+
-      '<button type="button" class="juz-btn '+btnClass+'">'+btnText+'</button>';
+    var meta, buttons;
+    if (isHeld && isMyJuz) {
+      meta='<strong>Juz '+i+'</strong><span>Held for you · <b class="juz-count" data-until="'+claim.held_until+'">'+fmtSecs(secsLeft(claim.held_until))+'</b></span>';
+      buttons='<div style="display:flex;gap:6px;"><button type="button" class="juz-btn available" data-act="confirm">Confirm</button><button type="button" class="juz-btn claimed" data-act="release">Cancel</button></div>';
+    } else if (isHeld) {
+      meta='<strong>Juz '+i+'</strong><span>'+escapeHtml(claimerName||"Someone")+' is claiming · <b class="juz-count" data-until="'+claim.held_until+'">'+fmtSecs(secsLeft(claim.held_until))+'</b></span>';
+      buttons='<button type="button" class="juz-btn claimed" disabled>Held</button>';
+    } else {
+      var statusText=isCompleted?"Completed ✓":isClaimed?(claimerName?"Claimed by "+escapeHtml(claimerName):"Already reserved"):"Available";
+      var btnClass=isCompleted?"completed":isClaimed?"claimed":"available";
+      var btnText=isCompleted?"Completed":(isMyJuz&&!isCompleted)?"Mark done":isClaimed?"Claimed":"Claim";
+      meta='<strong>Juz '+i+'</strong><span>'+statusText+'</span>';
+      buttons='<button type="button" class="juz-btn '+btnClass+'" data-act="'+(!isClaimed?"hold":(isMyJuz&&!isCompleted)?"complete":"")+'">'+btnText+'</button>';
+    }
+    card.innerHTML='<div class="juz-meta">'+meta+'</div>'+buttons;
 
-    var btn=card.querySelector("button");
-    if(!isClaimed&&btn){
-      (function(juzNumber){
+    (function(juzNumber, claim){
+      card.querySelectorAll("button[data-act]").forEach(function(btn){
+        var act=btn.getAttribute("data-act"); if(!act) return;
         btn.addEventListener("click",async function(){
           if(!currentParticipant){
-            var card=document.getElementById("detailsCard");
-            if(card&&!card.classList.contains("open")) card.classList.add("open");
+            var dc=document.getElementById("detailsCard");
+            if(dc&&!dc.classList.contains("open")) dc.classList.add("open");
             showToast("Save your details first"); return;
           }
-          var ins=await memorialClient.from("khatam_claims").insert({
-            campaign_id:currentCampaign.id,participant_id:currentParticipant.id,
-            juz_number:juzNumber,status:"claimed"
-          });
-          if(ins.error){console.error(ins.error);alert("Could not claim this Juz.");return;}
-          showToast("Juz "+juzNumber+" claimed ✓");
+          if(act==="hold"){
+            var d=await juzAction("juz_hold",{campaign_id:currentCampaign.id,juz_number:juzNumber});
+            if(d){
+              clockOffset=d.server_time-Date.now();
+              if(!d.ok){ showToast("Sorry, "+((d.claim&&d.claim.participant_name)||"someone")+" got Juz "+juzNumber+" first"); }
+              else showToast("Juz "+juzNumber+" is held for you. Tap Confirm within a minute");
+            }
+          } else if(act==="confirm"){
+            if(await juzAction("juz_confirm",{claim_id:claim.id},"Juz "+juzNumber+" is yours ✓ May Allah reward you")) {}
+          } else if(act==="release"){
+            await juzAction("juz_release",{claim_id:claim.id},"Juz "+juzNumber+" released");
+          } else if(act==="complete"){
+            if(!confirm("Mark Juz "+juzNumber+" as completed?")) return;
+            await juzAction("juz_complete",{claim_id:claim.id},"Juz "+juzNumber+" completed ✓");
+          }
           await loadJuzBoard(); await loadSidebarStats();
         });
-      })(i);
-    } else if(isMyJuz&&!isCompleted&&btn){
-      (function(claimId,juzNumber){
-        btn.addEventListener("click",async function(){
-          if(!confirm("Mark Juz "+juzNumber+" as completed?")) return;
-          var upd=await memorialClient.from("khatam_claims")
-            .update({status:"completed",completed_at:new Date().toISOString()}).eq("id",claimId);
-          if(upd.error){console.error(upd.error);alert("Could not mark as completed.");return;}
-          showToast("Juz "+juzNumber+" completed ✓");
-          await loadJuzBoard(); await loadSidebarStats();
-        });
-      })(claim.id,i);
-    }
+      });
+    })(i, claim);
     juzList.appendChild(card);
+  }
+  // Tick the countdowns; when a hold runs out, refresh so the Juz shows as free again
+  clearInterval(juzTicker);
+  if (juzList.querySelector(".juz-count")) {
+    juzTicker=setInterval(function(){
+      var expired=false;
+      juzList.querySelectorAll(".juz-count").forEach(function(el){
+        var s=secsLeft(+el.getAttribute("data-until")); el.textContent=fmtSecs(s); if(s<=0) expired=true;
+      });
+      if(expired){ clearInterval(juzTicker); loadJuzBoard(); }
+    },1000);
   }
 }
 
@@ -408,10 +438,14 @@ function bindButtons() {
 }
 
 function bindRealtime() {
+  if(!currentMemorial) return;
+  var f="memorial_id=eq."+currentMemorial.id, t=null;
+  var later=function(fn){ clearTimeout(t); t=setTimeout(fn,400); };   // several taps at once = one refresh
   memorialClient.channel("live-khatam")
-    .on("postgres_changes",{event:"*",schema:"public",table:"khatam_claims"},async function(){await loadJuzBoard();await loadSidebarStats();})
-    .on("postgres_changes",{event:"*",schema:"public",table:"quick_recitations"},async function(){await loadSidebarStats();})
-    .on("postgres_changes",{event:"*",schema:"public",table:"participants"},async function(){await loadSidebarStats();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"khatam_claims",filter:f},function(){later(async function(){await loadJuzBoard();await loadSidebarStats();});})
+    .on("postgres_changes",{event:"*",schema:"public",table:"quick_recitations",filter:f},function(){later(loadSidebarStats);})
+    .on("postgres_changes",{event:"*",schema:"public",table:"participants",filter:f},function(){later(loadSidebarStats);})
+    .on("postgres_changes",{event:"*",schema:"public",table:"memory_notes",filter:f},function(){ if(typeof loadMemoryWall==="function") loadMemoryWall(); })
     .subscribe();
 }
 

@@ -39,28 +39,41 @@
   <script src="pwa.js" defer></script>
 </head>
 <body>
-  <script>if(/type=recovery/.test(location.hash)) location.replace("reset.html"+location.hash);</script>
   <div class="login-shell">
     <div class="login-header">
       <p class="eyebrow">Memorial Recitation Platform</p>
       <h1>Welcome back</h1>
-      <p>Sign in to your account</p>
+      <p>Sign in with a code sent to your email</p>
     </div>
 
     <div class="login-card">
-      <div class="field">
-        <label for="loginEmail">Email address</label>
-        <input type="email" id="loginEmail" placeholder="ahmed@example.com" autocomplete="email" />
+      <!-- Step 1: email -->
+      <div id="stepEmail">
+        <div class="field">
+          <label for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" placeholder="ahmed@example.com" autocomplete="email" inputmode="email" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:16px;font-size:16px;" id="sendBtn">Email me a sign-in code</button>
+        <p style="color:#8fa89c;font-size:13px;text-align:center;margin:12px 0 0;line-height:1.6;">No password needed. We'll email you a 6-digit code.</p>
       </div>
-      <div class="field">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
-      </div>
-      <div class="forgot"><a href="reset.html">Forgot password?</a></div>
 
-      <button class="btn btn-primary" style="width:100%;padding:16px;font-size:16px;" id="loginBtn">Sign in</button>
+      <!-- Step 2: code -->
+      <div id="stepCode" style="display:none;">
+        <p style="color:#c9c7b9;font-size:14px;margin:0 0 14px;line-height:1.6;">We've sent a 6-digit code to <strong id="sentTo" style="color:#f5f5f0;"></strong>. It expires in 10 minutes. Check your spam folder too.</p>
+        <div class="field">
+          <label for="loginCode">Code</label>
+          <input type="text" id="loginCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
+                 style="font-size:28px;letter-spacing:10px;text-align:center;" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:16px;font-size:16px;" id="verifyBtn">Sign in</button>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:13px;">
+          <a href="#" id="changeEmail" style="color:#caa85c;">← Different email</a>
+          <a href="#" id="resendBtn" style="color:#caa85c;">Send a new code</a>
+        </div>
+      </div>
 
       <div class="notice error" id="loginError"></div>
+      <div class="notice info" id="loginInfo"></div>
       <div class="pending-badge" id="pendingBadge">
         🕌 Your mosque account is currently <strong>pending approval</strong>. You'll receive an email once it's been reviewed. In the meantime you can still use the app as a general user.
       </div>
@@ -71,60 +84,60 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
-    var client = window.supabase.createClient(
-      window.APP_CONFIG.supabaseUrl,
-      window.APP_CONFIG.supabasePublishableKey
-    );
+    var client = window.supabase.createClient();
+    var $ = function (id) { return document.getElementById(id); };
+    var email = "";
 
-    document.getElementById("loginBtn").addEventListener("click", async function() {
-      var btn = this;
-      var email    = document.getElementById("loginEmail").value.trim();
-      var password = document.getElementById("loginPassword").value;
-      var errEl    = document.getElementById("loginError");
+    function showError(msg) { $("loginInfo").style.display = "none"; $("loginError").textContent = msg; $("loginError").style.display = msg ? "block" : "none"; }
+    function showInfo(msg) { $("loginError").style.display = "none"; $("loginInfo").textContent = msg; $("loginInfo").style.display = msg ? "block" : "none"; }
+    function nextPage(profile) {
+      var next = new URLSearchParams(location.search).get("next");
+      if (next && /^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(next)) return next;
+      return profile && profile.account_type === "mosque_approved" ? "admin.html" : "dashboard.html";
+    }
 
-      errEl.style.display = "none";
-      document.getElementById("pendingBadge").style.display = "none";
+    async function sendCode() {
+      email = $("loginEmail").value.trim().toLowerCase();
+      if (!email) { showError("Please enter your email address."); return; }
+      var btn = $("sendBtn"); btn.disabled = true; btn.textContent = "Sending…";
+      var r = await client.auth.signInWithOtp({ email: email });
+      btn.disabled = false; btn.textContent = "Email me a sign-in code";
+      if (r.error) { showError(r.error.message); return; }
+      $("sentTo").textContent = email;
+      $("stepEmail").style.display = "none"; $("stepCode").style.display = "block";
+      showError("");
+      if (r.data && r.data.dev_code) $("loginCode").value = r.data.dev_code;   // local testing only
+      $("loginCode").focus();
+    }
 
-      if (!email || !password) { errEl.textContent = "Please enter your email and password."; errEl.style.display = "block"; return; }
-
-      btn.disabled = true; btn.textContent = "Signing in...";
-
-      var result = await client.auth.signInWithPassword({ email, password });
-
-      if (result.error) {
-        errEl.textContent = result.error.message === "Invalid login credentials"
-          ? "Incorrect email or password."
-          : result.error.message;
-        errEl.style.display = "block";
-        btn.disabled = false; btn.textContent = "Sign in";
+    async function verify() {
+      var code = $("loginCode").value.replace(/\D/g, "");
+      if (code.length !== 6) { showError("Please enter the 6-digit code from the email."); return; }
+      var btn = $("verifyBtn"); btn.disabled = true; btn.textContent = "Signing in…";
+      var r = await client.auth.verifyOtp({ email: email, token: code, type: "email" });
+      if (r.error) { btn.disabled = false; btn.textContent = "Sign in"; showError(r.error.message); return; }
+      var p = (await client.from("profiles").select("*").eq("id", r.data.user.id).maybeSingle()).data;
+      if (p && p.account_type === "mosque" && p.mosque_status === "pending") {
+        $("pendingBadge").style.display = "block";
+        setTimeout(function () { location.href = nextPage(p); }, 3500);
         return;
       }
+      location.href = nextPage(p);
+    }
 
-      // Check if mosque account is pending
-      var profileResult = await client.from("profiles").select("account_type").eq("id", result.data.user.id).maybeSingle();
-      if (profileResult.data && profileResult.data.account_type === "mosque") {
-        var appResult = await client.from("mosque_applications").select("status").eq("user_id", result.data.user.id).maybeSingle();
-        if (appResult.data && appResult.data.status === "pending") {
-          document.getElementById("pendingBadge").style.display = "block";
-          btn.disabled = false; btn.textContent = "Sign in";
-          return;
-        }
-      }
+    $("sendBtn").addEventListener("click", sendCode);
+    $("verifyBtn").addEventListener("click", verify);
+    $("loginEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") sendCode(); });
+    $("loginCode").addEventListener("input", function () { if (this.value.replace(/\D/g, "").length === 6) verify(); });
+    $("loginCode").addEventListener("keydown", function (e) { if (e.key === "Enter") verify(); });
+    $("changeEmail").addEventListener("click", function (e) { e.preventDefault(); $("stepCode").style.display = "none"; $("stepEmail").style.display = "block"; $("loginCode").value = ""; showError(""); });
+    $("resendBtn").addEventListener("click", function (e) { e.preventDefault(); $("loginEmail").value = email; sendCode().then(function () { showInfo("A new code is on its way."); }); });
 
-      // Redirect based on type
-      if (profileResult.data && profileResult.data.account_type === "mosque") {
-        window.location.href = "admin.html";
-      } else {
-        window.location.href = "recite.html";
-      }
-    });
-
-    document.getElementById("loginPassword").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") document.getElementById("loginBtn").click();
-    });
+    // Already signed in? Go straight in.
+    client.auth.getSession().then(function (r) { if (r.data.session) location.replace(nextPage(null)); });
   </script>
   <script src="nav.js"></script>
 </body>

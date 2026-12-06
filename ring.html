@@ -153,8 +153,8 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="khatam-db.js"></script>
 <script src="ble-native.js"></script>
 <script>
 (function(){
@@ -296,13 +296,10 @@
   }
   async function participantId(mid, name){
     var key=mid+"|"+name; if(participants[key]) return participants[key];
-    var ex=await db.from("participants").select("id").eq("memorial_id",mid).eq("name",name).limit(1);
-    if(ex.error) throw ex.error;
-    if(ex.data && ex.data.length){ participants[key]=ex.data[0].id; return participants[key]; }
     var d=lsGet(LS.details,{})||{};
-    var ins=await db.from("participants").insert({memorial_id:mid,name:name,uk_city:d.ukCity||null,pak_city:d.pakCity||null,relation:d.relation||null}).select("id").single();
-    if(ins.error) throw ins.error;
-    participants[key]=ins.data.id; return participants[key];
+    var r=await db.rpc("participant_join",{memorial_id:mid,name:name,uk_city:d.ukCity||null,pak_city:d.pakCity||null,relation:d.relation||null});
+    if(r.error) throw r.error;
+    participants[key]=r.data.id; return participants[key];
   }
   async function flush(){
     if(flushing||!queue.length||!navigator.onLine){ renderSync(); return; }

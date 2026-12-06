@@ -66,9 +66,7 @@
       <p class="eyebrow">Super Admin</p>
       <h1>Approvals Dashboard</h1>
       <p>Sign in with your admin account to review mosque applications.</p>
-      <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="admin@yourmosque.com" /></div>
-      <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%;" id="loginBtn">Sign in</button>
+      <a class="btn btn-primary" style="width:100%;display:block;text-align:center;" href="login.html?next=approvals.html">Sign in with an email code</a>
       <div class="login-error" id="loginError"></div>
     </div>
   </div>
@@ -81,6 +79,7 @@
         <h1 class="page-title">Mosque Approvals</h1>
       </div>
       <div class="pill-row">
+        <button class="btn btn-secondary" style="padding:10px 14px;font-size:13px;" id="importBtn" title="One-time copy of memorials, readers, counts, Juz claims, Fatiha requests and memory notes">⇪ Copy data from Supabase</button>
         <span id="adminEmail" class="muted-text" style="font-size:13px;"></span>
         <button class="btn btn-secondary" style="padding:10px 14px;font-size:13px;" id="logoutBtn">Sign out</button>
       </div>
@@ -143,8 +142,8 @@
     </section>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
     var client = window.supabase.createClient(
       window.APP_CONFIG.supabaseUrl,
@@ -179,23 +178,14 @@
       document.getElementById("dashboard").style.display = "none";
     }
 
-    document.getElementById("loginBtn").addEventListener("click", async function() {
-      var btn = this;
-      var email = document.getElementById("loginEmail").value.trim();
-      var pw    = document.getElementById("loginPassword").value;
-      var err   = document.getElementById("loginError");
-      err.style.display = "none";
-      btn.disabled = true; btn.textContent = "Signing in...";
-      var r = await client.auth.signInWithPassword({ email, password: pw });
-      if (r.error) {
-        err.textContent = "Incorrect email or password.";
-        err.style.display = "block";
-        btn.disabled = false; btn.textContent = "Sign in";
-      }
-    });
-
-    document.getElementById("loginPassword").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") document.getElementById("loginBtn").click();
+    // One-time move of the old Supabase data into Cloudflare (safe to press again: nothing is duplicated)
+    document.getElementById("importBtn").addEventListener("click", async function() {
+      if (!confirm("Copy memorials, readers, counts, Juz claims, Fatiha requests and memory notes from the old Supabase database?\n\nIt's safe to run more than once — nothing is copied twice.")) return;
+      var btn = this; btn.disabled = true; btn.textContent = "Copying…";
+      var r = await client.rpc("import_supabase", {});
+      btn.disabled = false; btn.textContent = "⇪ Copy data from Supabase";
+      if (r.error) { alert("Copy failed: " + r.error.message); return; }
+      alert("Copied:\n\n" + Object.keys(r.data).map(function(k){ return k.replace(/_/g," ") + ": " + r.data[k]; }).join("\n"));
     });
 
     document.getElementById("logoutBtn").addEventListener("click", function() {

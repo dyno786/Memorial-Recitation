@@ -198,9 +198,9 @@
     <div class="fatiha-timer-bar"><div class="fatiha-timer-fill" id="fatihaTimerFill"></div></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
     var totalsClient = window.supabase.createClient(
       window.APP_CONFIG.supabaseUrl,
@@ -396,11 +396,14 @@
 
     // ── Realtime ──────────────────────────────────────────
     function bindRealtime() {
+      if (!currentMemorial) return;
+      var f = "memorial_id=eq." + currentMemorial.id, timers = {};
+      var soon = function (key, fn) { clearTimeout(timers[key]); timers[key] = setTimeout(fn, 500); };   // a burst of taps = one refresh
       totalsClient.channel("totals-live")
-        .on("postgres_changes",{event:"*",schema:"public",table:"quick_recitations"},async function(){ await loadQuickBreakdown(); await loadTopReaders(); await loadRecentActivity(); })
-        .on("postgres_changes",{event:"*",schema:"public",table:"khatam_claims"},async function(){ await loadJuzProgress(); await loadRecentActivity(); })
-        .on("postgres_changes",{event:"*",schema:"public",table:"participants"},async function(){ await loadTopReaders(); })
-        .on("postgres_changes",{event:"*",schema:"public",table:"fatiha_requests"},async function(){ await loadFatihaData(); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"quick_recitations",filter:f},function(){ soon("q", async function(){ await loadQuickBreakdown(); await loadTopReaders(); await loadRecentActivity(); }); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"khatam_claims",filter:f},function(){ soon("k", async function(){ await loadJuzProgress(); await loadRecentActivity(); }); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"participants",filter:f},function(){ soon("p", loadTopReaders); })
+        .on("postgres_changes",{event:"*",schema:"public",table:"fatiha_requests",filter:f},function(){ loadFatihaData(); })
         .subscribe();
     }
 

@@ -118,16 +118,13 @@
     </div>
 
     <div class="reg-panel">
+      <div class="reg-success" id="regSuccess"></div>
 
       <!-- Mosque pending notice -->
       <div class="mosque-notice" id="mosqueNotice">
         🕌 <strong>Mosque accounts require approval.</strong> After registering, your account will be reviewed within 24 hours. You'll receive an email once approved and can then access all mosque features.
       </div>
 
-      <div class="form-tabs">
-        <button class="form-tab active" id="tabRegister" onclick="showTab('register')">Register</button>
-        <button class="form-tab" id="tabLogin" onclick="showTab('login')">Sign in</button>
-      </div>
 
       <!-- REGISTER FORM -->
       <div id="registerForm">
@@ -164,16 +161,6 @@
           <input id="regMosqueOrg" type="text" placeholder="Leeds Grand Mosque" />
         </div>
 
-        <div class="field">
-          <label for="regPassword">Password</label>
-          <input id="regPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password" oninput="checkPasswordStrength(this.value)" />
-          <div class="pw-strength"><div class="pw-strength-fill" id="pwFill"></div></div>
-        </div>
-
-        <div class="field">
-          <label for="regPasswordConfirm">Confirm password</label>
-          <input id="regPasswordConfirm" type="password" placeholder="Repeat password" autocomplete="new-password" />
-        </div>
 
         <!-- Consent checkboxes -->
         <div class="opt-in-box">
@@ -192,39 +179,31 @@
         </div>
 
         <div class="reg-error" id="regError"></div>
-        <div class="reg-success" id="regSuccess"></div>
+        
 
         <button class="reg-btn" id="regBtn" onclick="doRegister()">Create account</button>
-        <div class="login-link">Already have an account? <a href="#" onclick="showTab('login');return false;">Sign in</a></div>
+        <div class="login-link">Already have an account? <a href="login.html">Sign in</a></div>
       </div>
 
-      <!-- LOGIN FORM -->
-      <div id="loginForm" style="display:none;">
+      <!-- CODE STEP -->
+      <div id="codeForm" style="display:none;">
+        <p style="color:#c9c7b9;font-size:14px;margin:0 0 14px;line-height:1.6;">We've sent a 6-digit code to <strong id="sentTo" style="color:#f5f5f0;"></strong>. Enter it below to finish creating your account. Check your spam folder too.</p>
         <div class="field">
-          <label for="loginEmail">Email address</label>
-          <input id="loginEmail" type="email" placeholder="ahmed@example.com" autocomplete="email" />
+          <label for="regCode">Code</label>
+          <input id="regCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="font-size:28px;letter-spacing:10px;text-align:center;" />
         </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
-        </div>
-        <div class="reg-error" id="loginError"></div>
-        <button class="reg-btn" id="loginBtn" onclick="doLogin()">Sign in</button>
-        <div class="login-link"><a href="#" onclick="doForgotPassword();return false;">Forgot your password?</a></div>
-        <div class="divider">or</div>
-        <div class="login-link">Don't have an account? <a href="#" onclick="showTab('register');return false;">Register free</a></div>
+        <div class="reg-error" id="codeError"></div>
+        <button class="reg-btn" id="codeBtn" onclick="doVerify()">Create my account</button>
+        <div class="login-link"><a href="#" onclick="backToForm();return false;">← Change my details</a> &nbsp;·&nbsp; <a href="#" onclick="doRegister();return false;">Send a new code</a></div>
       </div>
 
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="khatam-db.js"></script>
   <script>
-    var client = window.supabase.createClient(
-      window.APP_CONFIG.supabaseUrl,
-      window.APP_CONFIG.supabasePublishableKey
-    );
+    var client = window.supabase.createClient();
 
     var currentType = "public";
 
@@ -237,48 +216,23 @@
       document.getElementById("mosqueOrgField").style.display = type === "mosque" ? "block" : "none";
     }
 
-    // ── tabs ──────────────────────────────────────────────
-    function showTab(tab) {
-      document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
-      document.getElementById("loginForm").style.display = tab === "login" ? "block" : "none";
-      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
-      document.getElementById("tabLogin").classList.toggle("active", tab === "login");
-    }
-
-    // ── password strength ─────────────────────────────────
-    function checkPasswordStrength(pw) {
-      var fill = document.getElementById("pwFill");
-      var score = 0;
-      if (pw.length >= 8) score++;
-      if (/[A-Z]/.test(pw)) score++;
-      if (/[0-9]/.test(pw)) score++;
-      if (/[^A-Za-z0-9]/.test(pw)) score++;
-      var colours = ["#e87070","#e8a870","#caa85c","#3dd68c"];
-      var widths = ["25%","50%","75%","100%"];
-      fill.style.width = pw.length ? widths[score-1] || "10%" : "0%";
-      fill.style.background = pw.length ? colours[score-1] || "#e87070" : "transparent";
-    }
 
     function showError(id, msg) {
       var el = document.getElementById(id);
       el.textContent = msg; el.classList.add("show");
     }
-    function clearError(id) {
-      var el = document.getElementById(id);
-      el.classList.remove("show");
-    }
+    function clearError(id) { document.getElementById(id).classList.remove("show"); }
+    var pendingEmail = "";
 
-    // ── register ──────────────────────────────────────────
+    // ── register: email a code, account is created when the code is entered ──
     async function doRegister() {
       clearError("regError");
       var name     = document.getElementById("regName").value.trim();
-      var email    = document.getElementById("regEmail").value.trim();
+      var email    = document.getElementById("regEmail").value.trim().toLowerCase();
       var phone    = document.getElementById("regPhone").value.trim();
       var city     = document.getElementById("regCity").value.trim();
       var mosque   = document.getElementById("regMosque").value.trim();
       var mosqueOrg= document.getElementById("regMosqueOrg").value.trim();
-      var password = document.getElementById("regPassword").value;
-      var confirm  = document.getElementById("regPasswordConfirm").value;
       var terms    = document.getElementById("consentTerms").checked;
       var marketing= document.getElementById("consentMarketing").checked;
       var discounts= document.getElementById("consentDiscounts").checked;
@@ -286,130 +240,54 @@
       if (!name)  { showError("regError","Please enter your full name."); return; }
       if (!email) { showError("regError","Please enter your email address."); return; }
       if (!city)  { showError("regError","Please enter your city."); return; }
-      if (password.length < 8) { showError("regError","Password must be at least 8 characters."); return; }
-      if (password !== confirm) { showError("regError","Passwords do not match."); return; }
       if (!terms) { showError("regError","You must agree to the Terms of Service to continue."); return; }
       if (currentType === "mosque" && !mosqueOrg) { showError("regError","Please enter your mosque or organisation name."); return; }
 
       var btn = document.getElementById("regBtn");
-      btn.disabled = true; btn.textContent = "Creating account...";
-
-      var signUpResult = await client.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-          emailRedirectTo: window.APP_CONFIG.siteUrl + "login.html",
-          data: {
-            full_name: name,
-            account_type: currentType
-          }
-        }
-      });
-
-      if (signUpResult.error) {
-        showError("regError", signUpResult.error.message);
-        btn.disabled = false; btn.textContent = "Create account";
-        return;
-      }
-
-      var userId = signUpResult.data.user && signUpResult.data.user.id;
-
-      // Update profile with extra fields
-      if (userId) {
-        await client.from("profiles").upsert({
-          id: userId,
-          full_name: name,
-          email: email,
-          phone: phone || null,
-          city: city,
-          mosque_name: currentType === "mosque" ? mosqueOrg : (mosque || null),
-          account_type: currentType,
-          mosque_status: currentType === "mosque" ? "pending" : null,
-          marketing_opt_in: marketing || discounts
-        });
-      }
-
+      btn.disabled = true; btn.textContent = "Sending your code...";
+      var r = await client.auth.signInWithOtp({ email: email, options: { data: {
+        full_name: name, phone: phone, city: city, mosque_attended: mosque,
+        mosque_name: currentType === "mosque" ? mosqueOrg : "", account_type: currentType,
+        marketing_opt_in: marketing, discounts_opt_in: discounts
+      } } });
       btn.disabled = false; btn.textContent = "Create account";
+      if (r.error) { showError(document.getElementById("codeForm").style.display === "block" ? "codeError" : "regError", r.error.message); return; }
+      pendingEmail = email;
+      document.getElementById("sentTo").textContent = email;
+      document.getElementById("registerForm").style.display = "none";
+      document.getElementById("codeForm").style.display = "block";
+      if (r.data && r.data.dev_code) document.getElementById("regCode").value = r.data.dev_code;   // local testing only
+      document.getElementById("regCode").focus();
+    }
 
-      var successMsg = currentType === "mosque"
-        ? "✓ Mosque account created! Please check your email to verify your address. Your account will then be reviewed and approved within 24 hours."
-        : "✓ Account created! Please check your email to verify your address, then you can sign in.";
+    function backToForm() {
+      document.getElementById("codeForm").style.display = "none";
+      document.getElementById("registerForm").style.display = "block";
+    }
 
+    async function doVerify() {
+      clearError("codeError");
+      var code = document.getElementById("regCode").value.replace(/\D/g, "");
+      if (code.length !== 6) { showError("codeError", "Please enter the 6-digit code from the email."); return; }
+      var btn = document.getElementById("codeBtn"); btn.disabled = true; btn.textContent = "Creating your account...";
+      var r = await client.auth.verifyOtp({ email: pendingEmail, token: code, type: "email" });
+      if (r.error) { btn.disabled = false; btn.textContent = "Create my account"; showError("codeError", r.error.message); return; }
       var successEl = document.getElementById("regSuccess");
-      successEl.textContent = successMsg;
+      successEl.textContent = currentType === "mosque"
+        ? "✓ Account created! Your mosque will be reviewed within 24 hours. Taking you to your dashboard…"
+        : "✓ Account created! Taking you to your dashboard…";
       successEl.classList.add("show");
-
-      document.getElementById("registerForm").querySelectorAll("input").forEach(function(el){ el.value=""; });
-      document.getElementById("consentTerms").checked = false;
-      document.getElementById("consentMarketing").checked = false;
-      document.getElementById("consentDiscounts").checked = false;
+      document.getElementById("codeForm").style.display = "none";
+      setTimeout(function () { location.href = "dashboard.html"; }, 1500);
     }
 
-    // ── login ─────────────────────────────────────────────
-    async function doLogin() {
-      clearError("loginError");
-      var email    = document.getElementById("loginEmail").value.trim();
-      var password = document.getElementById("loginPassword").value;
-      if (!email || !password) { showError("loginError","Please enter your email and password."); return; }
-
-      var btn = document.getElementById("loginBtn");
-      btn.disabled = true; btn.textContent = "Signing in...";
-
-      var result = await client.auth.signInWithPassword({ email, password });
-
-      btn.disabled = false; btn.textContent = "Sign in";
-
-      if (result.error) {
-        showError("loginError", result.error.message === "Invalid login credentials"
-          ? "Incorrect email or password." : result.error.message);
-        return;
-      }
-
-      // Check account type and redirect
-      var profile = await client.from("profiles").select("*").eq("id", result.data.user.id).maybeSingle();
-      var p = profile.data;
-
-      if (p && p.account_type === "mosque") {
-        if (p.mosque_status === "pending") {
-          await client.auth.signOut();
-          showError("loginError","Your mosque account is pending approval. You'll receive an email once it's approved.");
-          return;
-        }
-        window.location.href = "admin.html";
-      } else {
-        window.location.href = "recite.html";
-      }
-    }
-
-    // ── forgot password ───────────────────────────────────
-    async function doForgotPassword() {
-      var email = document.getElementById("loginEmail").value.trim();
-      if (!email) { showError("loginError","Enter your email address above first."); return; }
-      var r = await client.auth.resetPasswordForEmail(email, { redirectTo: (window.APP_CONFIG.siteUrl || window.location.href.replace(/[^/]*$/,"")) + "login.html" });
-      if (r.error) { showError("loginError", r.error.message); return; }
-      showError("loginError","✓ Password reset email sent. Check your inbox.");
-      document.getElementById("loginError").style.color = "#3dd68c";
-    }
-
-    // ── check if already logged in ────────────────────────
-    client.auth.getSession().then(function(result) {
-      if (result.data && result.data.session) {
-        client.from("profiles").select("account_type").eq("id", result.data.session.user.id).maybeSingle().then(function(p) {
-          if (p.data && p.data.account_type === "mosque") {
-            window.location.href = "admin.html";
-          } else {
-            window.location.href = "recite.html";
-          }
-        });
-      }
+    document.getElementById("regCode") && document.getElementById("regCode").addEventListener("input", function () {
+      if (this.value.replace(/\D/g, "").length === 6) doVerify();
     });
 
-    // Enter key on login
-    document.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        var loginVisible = document.getElementById("loginForm").style.display !== "none";
-        if (loginVisible) doLogin();
-      }
+    // ── already signed in? ────────────────────────────────
+    client.auth.getSession().then(function(result) {
+      if (result.data && result.data.session) location.replace("dashboard.html");
     });
   </script>
   <script src="nav.js"></script>

@@ -2,12 +2,12 @@
 // Pages: network first (always fresh), fall back to cache when offline.
 // Scripts/styles/icons: serve from cache, refresh in background.
 // Supabase data calls are never cached — counts must always be live.
-var VERSION = "khatam-v2";
+var VERSION = "khatam-v3";
 var SHELL = [
   "./", "index.html", "landing.html", "dashboard.html", "recite.html", "totals.html",
   "ring.html", "arafat-dua.html", "login.html", "register.html", "reset.html",
   "daily-reading.html", "account.html", "privacy.html", "terms.html", "support.html",
-  "styles.css", "app.js", "nav.js", "config.js", "pwa.js", "ble-native.js",
+  "styles.css", "app.js", "nav.js", "config.js", "khatam-db.js", "pwa.js", "ble-native.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
 
@@ -33,8 +33,9 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
 
-  // Never touch Supabase (live data, auth, realtime)
-  if (url.hostname.endsWith("supabase.co")) return;
+  // Never cache live data: counts, sign-in and settings must always come from the server
+  if (url.pathname.indexOf("/api/") === 0 && url.pathname.indexOf("/api/img/") !== 0) return;
+  if (url.hostname.endsWith(".workers.dev") && url.origin !== self.location.origin) return;
 
   var sameOrigin = url.origin === self.location.origin;
   var isCdn = url.hostname === "cdn.jsdelivr.net" || url.hostname === "cdnjs.cloudflare.com" || url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";

@@ -1,6 +1,6 @@
 # Security headers for every page (GitHub Pages could not send these)
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://qbddjirbspxxgtowogna.supabase.co wss://qbddjirbspxxgtowogna.supabase.co https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' wss://khatam.cchairnbeauty.workers.dev https://khatam.cchairnbeauty.workers.dev https://cdn.jsdelivr.net; manifest-src 'self'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -21,3 +21,5 @@
   X-Robots-Tag: noindex, nofollow
 /account.html
   X-Robots-Tag: noindex, nofollow
+/khatam-db.js
+  Cache-Control: no-cache
